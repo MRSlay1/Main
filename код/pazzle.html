@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пазл - I Love Logika</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a1a;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(110, 142, 251, 0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(167, 119, 227, 0.05) 0%, transparent 50%);
+        }
+
+        .container {
+            background: rgba(10, 10, 30, 0.92);
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            padding: 25px 30px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 8px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        .back-button:hover {
+            background: rgba(110, 142, 251, 0.15);
+            border-color: #6e8efb;
+            transform: translateX(-4px);
+            color: #fff;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .header h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a29bfe, #6e8efb, #a777e3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        .header .subtitle {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            margin-top: 2px;
+        }
+
+        .game-wrapper {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .board-section {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5);
+            background: #0a0a1a;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .board {
+            display: grid;
+            gap: 3px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 5px;
+            border-radius: 14px;
+            width: 480px;
+            aspect-ratio: 1/1;
+            position: relative;
+        }
+
+        .cell {
+            aspect-ratio: 1/1;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            border: 2px solid rgba(255, 255, 255, 0.06);
+            image-rendering: auto;
+        }
+        .cell:hover {
+            transform: scale(1.04);
+            z-index: 2;
+            border-color: rgba(167, 119, 227, 0.4);
+            box-shadow: 0 0 25px rgba(167, 119, 227, 0.15);
+        }
+        .cell.selected {
+            border-color: #ffd700;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.25);
+            transform: scale(1.05);
+            z-index: 3;
+        }
+        .cell.correct {
+            border-color: rgba(78, 205, 196, 0.3);
+        }
+        .cell.swap-anim {
+            animation: swapAnim 0.4s ease;
+        }
+        @keyframes swapAnim {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.15) rotate(5deg); }
+            60% { transform: scale(0.92) rotate(-3deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+        .cell.wrong {
+            animation: shake 0.3s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .cell .order {
+            position: absolute;
+            bottom: 2px;
+            right: 4px;
+            font-size: 0.5rem;
+            color: rgba(255,255,255,0.12);
+            font-weight: 700;
+            pointer-events: none;
+            text-shadow: 0 0 6px rgba(0,0,0,0.5);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 180px;
+        }
+
+        .info-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 14px;
+            padding: 10px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .info-panel .label {
+            font-size: 0.6rem;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .info-panel .value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 1px;
+        }
+        .info-panel .value.gold { color: #ffd700; }
+        .info-panel .value.cyan { color: #4ecdc4; }
+        .info-panel .value.pink { color: #f8a5c2; }
+        .info-panel .value.purple { color: #a777e3; }
+        .info-panel .value.green { color: #6ab04c; }
+
+        .preview-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 14px;
+            padding: 10px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+        }
+        .preview-section .label {
+            font-size: 0.6rem;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+        .preview-img {
+            width: 100%;
+            max-width: 120px;
+            aspect-ratio: 1/1;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin: 0 auto;
+            display: block;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+        .controls button {
+            padding: 6px 14px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .controls button:hover {
+            background: rgba(110, 142, 251, 0.15);
+            border-color: #6e8efb;
+            color: #fff;
+        }
+        .controls button.active {
+            background: rgba(110, 142, 251, 0.2);
+            border-color: #6e8efb;
+            color: #fff;
+        }
+        .controls .btn-restart {
+            background: rgba(255, 107, 107, 0.1);
+            border-color: rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+        }
+        .controls .btn-restart:hover {
+            background: rgba(255, 107, 107, 0.2);
+        }
+
+        .image-select {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+        .image-select button {
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.02);
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.7rem;
+        }
+        .image-select button:hover {
+            background: rgba(110, 142, 251, 0.1);
+            border-color: #6e8efb;
+            color: #fff;
+        }
+        .image-select button.active {
+            background: rgba(110, 142, 251, 0.15);
+            border-color: #6e8efb;
+            color: #fff;
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 8px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.3);
+            min-height: 34px;
+        }
+        .status-message.info { color: #4ecdc4; }
+        .status-message.success { color: #ffd700; }
+
+        @media (max-width: 780px) {
+            .container { padding: 16px; border-radius: 24px; }
+            .header h1 { font-size: 1.6rem; }
+            .game-wrapper { flex-direction: column; align-items: center; }
+            .board { width: 100%; max-width: 450px; }
+            .sidebar { flex-direction: row; flex-wrap: wrap; justify-content: center; min-width: auto; width: 100%; }
+            .info-panel { flex: 1; min-width: 60px; text-align: center; padding: 8px 10px; }
+            .info-panel .value { font-size: 1.1rem; }
+            .preview-section { display: none; }
+        }
+        @media (max-width: 420px) {
+            .board { max-width: 320px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="game.html" class="back-button">← До ігор</a>
+
+        <div class="header">
+            <h1>🧩 Пазл</h1>
+            <div class="subtitle">~ КЛАЦНИТЕ НА ЧАСТИНКУ, ПОТІМ НА МІСЦЕ ~</div>
+        </div>
+
+        <div class="game-wrapper">
+            <div class="board-section">
+                <div class="board" id="board"></div>
+            </div>
+
+            <div class="sidebar">
+                <div class="info-panel">
+                    <div class="label">🎯 Кроки</div>
+                    <div class="value gold" id="movesDisplay">0</div>
+                </div>
+                <div class="info-panel">
+                    <div class="label">⏱️ Час</div>
+                    <div class="value cyan" id="timeDisplay">00:00</div>
+                </div>
+                <div class="info-panel">
+                    <div class="label">🏆 Рекорд</div>
+                    <div class="value purple" id="bestDisplay">0</div>
+                </div>
+                <div class="info-panel">
+                    <div class="label">✅ На місці</div>
+                    <div class="value green" id="correctDisplay">0/9</div>
+                </div>
+
+                <div class="preview-section">
+                    <div class="label">🖼️ Оригінал</div>
+                    <img class="preview-img" id="previewImg" src="" alt="Прев'ю">
+                </div>
+
+                <div class="status-message" id="statusMsg">Виберіть частинку для обміну</div>
+
+                <div class="controls">
+                    <button class="active" data-size="3" id="sizeEasy">🟢 Легка 3×3</button>
+                    <button data-size="4" id="sizeMedium">🟡 Середня 4×4</button>
+                    <button data-size="5" id="sizeHard">🔴 Важка 5×5</button>
+                    <button class="btn-restart" id="restartBtn">🔄 Перемішати</button>
+                </div>
+
+                <div class="image-select">
+                    <button class="active" data-img="0">🌅 Захід</button>
+                    <button data-img="1">🌺 Квіти</button>
+                    <button data-img="2">🏔️ Гори</button>
+                    <button data-img="3">🌊 Море</button>
+                    <button data-img="4">🌃 Місто</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  🧩  ПАЗЛ  —  Правильний поділ картинки
+        // ============================================================
+
+        // ---------- ЗОБРАЖЕННЯ (з різними розмірами) ----------
+        // Використовуємо picsum з різними seed для різних розмірів
+        function getImageUrl(imageIndex, size) {
+            const seeds = ['sunset', 'flowers', 'mountains', 'ocean', 'city'];
+            const seed = seeds[imageIndex] || 'sunset';
+            // Різний розмір для різних рівнів, щоб картинка правильно ділилась
+            const imgSize = size * 150; // 450, 600, 750
+            return `https://picsum.photos/seed/${seed}_${size}/${imgSize}/${imgSize}`;
+        }
+
+        const IMAGE_NAMES = ['🌅 Захід', '🌺 Квіти', '🏔️ Гори', '🌊 Море', '🌃 Місто'];
+
+        // ---------- STATE ----------
+        let size = 3;
+        let grid = [];
+        let moves = 0;
+        let seconds = 0;
+        let timerInterval = null;
+        let isGameComplete = false;
+        let currentImage = 0;
+        let selectedPiece = null;
+        let isShuffling = false;
+        let currentImageUrl = '';
+
+        // ---------- DOM ----------
+        const boardEl = document.getElementById('board');
+        const movesDisplay = document.getElementById('movesDisplay');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const bestDisplay = document.getElementById('bestDisplay');
+        const correctDisplay = document.getElementById('correctDisplay');
+        const previewImg = document.getElementById('previewImg');
+        const statusMsg = document.getElementById('statusMsg');
+
+        // ---------- BEST SCORES ----------
+        function getBestKey() {
+            return `puzzle_swap_best_${size}_${currentImage}`;
+        }
+
+        function loadBest() {
+            const best = localStorage.getItem(getBestKey());
+            bestDisplay.textContent = best || '—';
+            return best ? parseInt(best) : null;
+        }
+
+        function saveBest(moves) {
+            const current = localStorage.getItem(getBestKey());
+            if (!current || moves < parseInt(current)) {
+                localStorage.setItem(getBestKey(), moves);
+                bestDisplay.textContent = moves;
+            }
+        }
+
+        // ---------- INIT ----------
+        function initPuzzle() {
+            const total = size * size;
+            
+            // Отримуємо картинку правильного розміру
+            currentImageUrl = getImageUrl(currentImage, size);
+            previewImg.src = currentImageUrl;
+
+            // Створюємо масив частинок (0..total-1)
+            let pieces = [];
+            for (let i = 0; i < total; i++) {
+                pieces.push(i);
+            }
+
+            // Перемішуємо
+            for (let i = pieces.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
+            }
+
+            // Заповнюємо сітку
+            grid = [];
+            let idx = 0;
+            for (let r = 0; r < size; r++) {
+                grid[r] = [];
+                for (let c = 0; c < size; c++) {
+                    grid[r][c] = pieces[idx++];
+                }
+            }
+
+            moves = 0;
+            seconds = 0;
+            isGameComplete = false;
+            selectedPiece = null;
+            isShuffling = false;
+
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            timerInterval = setInterval(() => {
+                seconds++;
+                updateTime();
+            }, 1000);
+
+            updateUI();
+            render();
+            loadBest();
+            updateStatus('Виберіть частинку для обміну', '');
+        }
+
+        // ---------- RENDER ----------
+        function render() {
+            boardEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+            boardEl.innerHTML = '';
+
+            const imgUrl = currentImageUrl;
+
+            let correctCount = 0;
+
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+
+                    const pieceIdx = grid[r][c];
+                    const expectedIdx = r * size + c;
+
+                    // Перевіряємо чи на місці
+                    if (pieceIdx === expectedIdx) {
+                        cell.classList.add('correct');
+                        correctCount++;
+                    }
+
+                    // Відображаємо частинку
+                    const rowOrig = Math.floor(pieceIdx / size);
+                    const colOrig = pieceIdx % size;
+                    const segmentW = 100 / size;
+                    const segmentH = 100 / size;
+
+                    cell.style.backgroundImage = `url(${imgUrl})`;
+                    cell.style.backgroundSize = `${size * 100}% ${size * 100}%`;
+                    cell.style.backgroundPosition = `-${colOrig * segmentW}% -${rowOrig * segmentH}%`;
+
+                    // Номер частинки (для наочності)
+                    const order = document.createElement('span');
+                    order.className = 'order';
+                    order.textContent = pieceIdx + 1;
+                    cell.appendChild(order);
+
+                    // Виділення
+                    if (selectedPiece && selectedPiece.row === r && selectedPiece.col === c) {
+                        cell.classList.add('selected');
+                    }
+
+                    cell.addEventListener('click', () => handleCellClick(r, c));
+                    boardEl.appendChild(cell);
+                }
+            }
+
+            // Оновлюємо кількість правильних
+            correctDisplay.textContent = `${correctCount}/${size * size}`;
+
+            // Перевірка перемоги
+            if (correctCount === size * size && !isGameComplete) {
+                isGameComplete = true;
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                saveBest(moves);
+                loadBest();
+                updateStatus('🎉 ВІТАЄМО! ПАЗЛ ЗІБРАНО! 🎉', 'success');
+                showWinMessage();
+            }
+        }
+
+        // ---------- HANDLE CLICK ----------
+        function handleCellClick(row, col) {
+            if (isGameComplete || isShuffling) return;
+
+            const pieceIdx = grid[row][col];
+
+            if (selectedPiece === null) {
+                // Вибираємо частинку
+                selectedPiece = { row, col };
+                render();
+                updateStatus(`Вибрано частинку #${pieceIdx + 1}. Виберіть місце для обміну`, 'info');
+                return;
+            }
+
+            // Якщо клікнули на ту ж частинку - знімаємо вибір
+            if (selectedPiece.row === row && selectedPiece.col === col) {
+                selectedPiece = null;
+                render();
+                updateStatus('Вибір скасовано. Виберіть частинку', '');
+                return;
+            }
+
+            // Обмін частинками
+            const fromRow = selectedPiece.row;
+            const fromCol = selectedPiece.col;
+            const fromIdx = grid[fromRow][fromCol];
+            const toIdx = grid[row][col];
+
+            // Міняємо місцями
+            grid[fromRow][fromCol] = toIdx;
+            grid[row][col] = fromIdx;
+
+            moves++;
+            selectedPiece = null;
+            updateUI();
+            render();
+
+            // Анімація обміну
+            const cells = boardEl.children;
+            const idx1 = fromRow * size + fromCol;
+            const idx2 = row * size + col;
+            if (cells[idx1]) cells[idx1].classList.add('swap-anim');
+            if (cells[idx2]) cells[idx2].classList.add('swap-anim');
+            setTimeout(() => {
+                if (cells[idx1]) cells[idx1].classList.remove('swap-anim');
+                if (cells[idx2]) cells[idx2].classList.remove('swap-anim');
+            }, 400);
+
+            updateStatus(`Обмін #${fromIdx + 1} ↔ #${toIdx + 1}`, '');
+        }
+
+        // ---------- WIN MESSAGE ----------
+        function showWinMessage() {
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: absolute;
+                inset: 0;
+                background: rgba(0,0,0,0.75);
+                backdrop-filter: blur(8px);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                border-radius: 16px;
+                z-index: 10;
+                animation: fadeIn 0.5s ease;
+            `;
+
+            const emoji = document.createElement('div');
+            emoji.textContent = '🎉';
+            emoji.style.cssText = 'font-size: 4rem; margin-bottom: 10px; animation: bounce 0.8s ease infinite;';
+
+            const title = document.createElement('div');
+            title.textContent = 'ПАЗЛ ЗІБРАНО!';
+            title.style.cssText = 'font-size: 2rem; font-weight: 700; color: #ffd700; margin-bottom: 6px;';
+
+            const info = document.createElement('div');
+            info.textContent = `За ${moves} кроків за ${formatTime(seconds)}`;
+            info.style.cssText = 'font-size: 1.1rem; color: rgba(255,255,255,0.6);';
+
+            const btn = document.createElement('button');
+            btn.textContent = '🔄 Грати ще';
+            btn.style.cssText = `
+                margin-top: 16px;
+                padding: 10px 30px;
+                border-radius: 30px;
+                border: none;
+                background: linear-gradient(135deg, #6e8efb, #a777e3);
+                color: #fff;
+                font-size: 1rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: 0.3s;
+            `;
+            btn.onmouseover = () => btn.style.transform = 'scale(1.05)';
+            btn.onmouseout = () => btn.style.transform = 'scale(1)';
+            btn.onclick = () => {
+                overlay.remove();
+                restartPuzzle();
+            };
+
+            overlay.appendChild(emoji);
+            overlay.appendChild(title);
+            overlay.appendChild(info);
+            overlay.appendChild(btn);
+
+            const boardSection = document.querySelector('.board-section');
+            boardSection.style.position = 'relative';
+            boardSection.appendChild(overlay);
+
+            // Додаємо стилі для анімації
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes bounce {
+                    0%, 100% { transform: translateY(0); }
+                    50% { transform: translateY(-15px); }
+                }
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: scale(0.9); }
+                    to { opacity: 1; transform: scale(1); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // ---------- UPDATE UI ----------
+        function updateUI() {
+            movesDisplay.textContent = moves;
+            updateTime();
+        }
+
+        function updateTime() {
+            timeDisplay.textContent = formatTime(seconds);
+        }
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateStatus(text, type = '') {
+            statusMsg.textContent = text;
+            statusMsg.className = 'status-message ' + type;
+        }
+
+        // ---------- CHANGE SIZE ----------
+        function setSize(newSize) {
+            size = newSize;
+            document.querySelectorAll('[data-size]').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.size) === newSize);
+            });
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            selectedPiece = null;
+            initPuzzle();
+        }
+
+        // ---------- CHANGE IMAGE ----------
+        function setImage(index) {
+            currentImage = index;
+            document.querySelectorAll('.image-select button').forEach((btn, i) => {
+                btn.classList.toggle('active', i === index);
+            });
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            selectedPiece = null;
+            initPuzzle();
+        }
+
+        // ---------- RESTART ----------
+        function restartPuzzle() {
+            // Видаляємо оверлей перемоги
+            const overlays = document.querySelectorAll('.board-section > div:not(.board)');
+            overlays.forEach(el => el.remove());
+            
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            selectedPiece = null;
+            initPuzzle();
+        }
+
+        // ---------- EVENT LISTENERS ----------
+        document.getElementById('sizeEasy').addEventListener('click', () => setSize(3));
+        document.getElementById('sizeMedium').addEventListener('click', () => setSize(4));
+        document.getElementById('sizeHard').addEventListener('click', () => setSize(5));
+        document.getElementById('restartBtn').addEventListener('click', restartPuzzle);
+
+        document.querySelectorAll('.image-select button').forEach((btn, index) => {
+            btn.addEventListener('click', () => setImage(index));
+        });
+
+        // ---------- KEYBOARD ----------
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'r' || e.key === 'R') {
+                restartPuzzle();
+            }
+            if (e.key === '1') setSize(3);
+            if (e.key === '2') setSize(4);
+            if (e.key === '3') setSize(5);
+            if (e.key === 'Escape') {
+                selectedPiece = null;
+                render();
+                updateStatus('Вибір скасовано', '');
+            }
+        });
+
+        // ---------- START ----------
+        initPuzzle();
+
+        console.log('🧩 Пазл (правильний поділ) завантажено!');
+        console.log(`📊 Розмір: ${size}×${size}, Зображення: ${IMAGE_NAMES[currentImage]}`);
+        console.log(`🖼️ URL картинки: ${currentImageUrl}`);
+        console.log('🎮 Клікніть на частинку → клікніть на місце для обміну');
+        console.log('⌨️ 1-3 — розмір, R — перемішати, ESC — скасувати вибір');
+    </script>
+
+</body>
+</html>

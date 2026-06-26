@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Арканоїд - I Love Logika</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a1a;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(110, 142, 251, 0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(167, 119, 227, 0.05) 0%, transparent 50%);
+        }
+
+        .container {
+            background: rgba(10, 10, 30, 0.92);
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            padding: 25px 30px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            max-width: 850px;
+            width: 100%;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 8px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        .back-button:hover {
+            background: rgba(110, 142, 251, 0.15);
+            border-color: #6e8efb;
+            transform: translateX(-4px);
+            color: #fff;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .header h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff6b6b, #f0932b, #f9ca24, #6ab04c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        .header .subtitle {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            margin-top: 2px;
+        }
+
+        .game-wrapper {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .board-section {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5);
+            background: #0a0a1a;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #0a0a1a;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 150px;
+        }
+
+        .info-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 14px;
+            padding: 10px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .info-panel .label {
+            font-size: 0.6rem;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .info-panel .value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 1px;
+        }
+        .info-panel .value.gold { color: #ffd700; }
+        .info-panel .value.cyan { color: #4ecdc4; }
+        .info-panel .value.pink { color: #f8a5c2; }
+        .info-panel .value.purple { color: #a777e3; }
+        .info-panel .value.green { color: #6ab04c; }
+        .info-panel .value.red { color: #ff6b6b; }
+
+        .lives-display {
+            display: flex;
+            gap: 4px;
+            font-size: 1.4rem;
+            margin-top: 2px;
+        }
+        .lives-display .life { opacity: 0.3; }
+        .lives-display .life.active { opacity: 1; }
+
+        /* Active bonus display */
+        .active-bonus {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 14px;
+            padding: 8px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .active-bonus .bonus-tag {
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: none;
+        }
+        .active-bonus .bonus-tag.active {
+            display: inline-block;
+            animation: bonusPulse 0.8s ease infinite alternate;
+        }
+        @keyframes bonusPulse {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            100% { transform: scale(1.05); opacity: 1; }
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .controls button {
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .controls button:hover {
+            background: rgba(110, 142, 251, 0.15);
+            border-color: #6e8efb;
+            color: #fff;
+        }
+        .controls .btn-restart {
+            background: rgba(255, 107, 107, 0.1);
+            border-color: rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+        }
+        .controls .btn-restart:hover {
+            background: rgba(255, 107, 107, 0.2);
+        }
+
+        .mobile-controls {
+            display: none;
+            gap: 10px;
+            margin-top: 12px;
+            justify-content: center;
+        }
+        .mobile-controls button {
+            width: 65px;
+            height: 55px;
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.3);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.2s;
+            touch-action: none;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mobile-controls button:active {
+            background: rgba(110, 142, 251, 0.2);
+            transform: scale(0.9);
+            border-color: #6e8efb;
+        }
+
+        @media (pointer: coarse) {
+            .mobile-controls { display: flex; }
+        }
+        @media (max-width: 700px) {
+            .container { padding: 16px; border-radius: 24px; }
+            .header h1 { font-size: 1.6rem; }
+            .game-wrapper { flex-direction: column; align-items: center; }
+            .sidebar { flex-direction: row; flex-wrap: wrap; justify-content: center; min-width: auto; width: 100%; }
+            .info-panel { flex: 1; min-width: 60px; text-align: center; padding: 8px 10px; }
+            .info-panel .value { font-size: 1.1rem; }
+            .active-bonus { min-height: 30px; padding: 6px 10px; }
+            .mobile-controls button { width: 55px; height: 48px; font-size: 1.2rem; }
+        }
+        @media (max-width: 400px) {
+            .mobile-controls button { width: 48px; height: 42px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="game.html" class="back-button">← До ігор</a>
+
+        <div class="header">
+            <h1>🏓 Арканоїд</h1>
+            <div class="subtitle">~ 30 РІВНІВ · 12 БОНУСІВ ~</div>
+        </div>
+
+        <div class="game-wrapper">
+            <div class="board-section">
+                <canvas id="gameCanvas" width="600" height="450"></canvas>
+            </div>
+
+            <div class="sidebar">
+                <div class="info-panel">
+                    <div class="label">🎯 Очки</div>
+                    <div class="value gold" id="scoreDisplay">0</div>
+                </div>
+                <div class="info-panel">
+                    <div class="label">📈 Рівень</div>
+                    <div class="value cyan" id="levelDisplay">1</div>
+                </div>
+                <div class="info-panel">
+                    <div class="label">❤️ Життя</div>
+                    <div class="lives-display" id="livesDisplay"></div>
+                </div>
+                <div class="info-panel">
+                    <div class="label">🏆 Рекорд</div>
+                    <div class="value purple" id="bestDisplay">0</div>
+                </div>
+
+                <div class="active-bonus" id="activeBonus">
+                    <span style="color:rgba(255,255,255,0.3);font-size:0.7rem;">Активні бонуси:</span>
+                    <span class="bonus-tag" id="bonusExpand" style="background:rgba(78,205,196,0.2);color:#4ecdc4;">⬛ Розширення</span>
+                    <span class="bonus-tag" id="bonusFire" style="background:rgba(240,147,43,0.2);color:#f0932b;">🔥 Вогонь</span>
+                    <span class="bonus-tag" id="bonusMulti" style="background:rgba(167,119,227,0.2);color:#a777e3;">🎱 3 м'ячі</span>
+                    <span class="bonus-tag" id="bonusSticky" style="background:rgba(106,176,76,0.2);color:#6ab04c;">🧲 Липка</span>
+                    <span class="bonus-tag" id="bonusWide" style="background:rgba(249,202,36,0.2);color:#f9ca24;">📏 Широкий</span>
+                    <span class="bonus-tag" id="bonusSlow" style="background:rgba(78,205,196,0.2);color:#4ecdc4;">🐢 Повільний</span>
+                </div>
+
+                <div class="controls">
+                    <button class="btn-restart" id="restartBtn">🔄 Нова гра</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="mobile-controls" id="mobileControls">
+            <button id="mLeft">◀</button>
+            <button id="mRight">▶</button>
+            <button id="mLaunch">🚀</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  🏓  АРКАНОЇД  —  Покращена версія
+        // ============================================================
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 600, H = 450;
+
+        // ---------- DOM ----------
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const levelDisplay = document.getElementById('levelDisplay');
+        const livesDisplay = document.getElementById('livesDisplay');
+        const bestDisplay = document.getElementById('bestDisplay');
+
+        // ---------- CONSTANTS ----------
+        const PADDLE_WIDTH = 80;
+        const PADDLE_HEIGHT = 12;
+        const BALL_SIZE = 8;
+
+        // ---------- BONUS TYPES ----------
+        const BONUS_TYPES = [
+            { id: 'expand', icon: '⬛', color: '#4ecdc4', desc: 'Розширення +50%' },
+            { id: 'fire', icon: '🔥', color: '#f0932b', desc: 'Вогняні кулі' },
+            { id: 'multi', icon: '🎱', color: '#a777e3', desc: '3 м\'ячі' },
+            { id: 'sticky', icon: '🧲', color: '#6ab04c', desc: 'Липка платформа' },
+            { id: 'wide', icon: '📏', color: '#f9ca24', desc: 'Широкий м\'яч +50%' },
+            { id: 'slow', icon: '🐢', color: '#4ecdc4', desc: 'Уповільнення' },
+            { id: 'life', icon: '❤️', color: '#ff6b6b', desc: '+1 життя' },
+            { id: 'laser', icon: '🔫', color: '#00d2d3', desc: 'Лазер' },
+            { id: 'shrink', icon: '⬜', color: '#ff6b6b', desc: 'Звуження -30%' },
+            { id: 'fast', icon: '⚡', color: '#ff6b6b', desc: 'Прискорення' }
+        ];
+
+        // ---------- STATE ----------
+        let game = {
+            score: 0,
+            level: 1,
+            lives: 3,
+            maxLives: 5,
+            bestScore: parseInt(localStorage.getItem('arkanoidBest')) || 0,
+            state: 'waiting',
+            combo: 0
+        };
+
+        // Активні бонуси з таймерами
+        let activeBonuses = {
+            expand: { active: false, timer: null },
+            fire: { active: false, timer: null },
+            multi: { active: false, timer: null },
+            sticky: { active: false, timer: null },
+            wide: { active: false, timer: null },
+            slow: { active: false, timer: null }
+        };
+
+        let paddle = {
+            x: W/2 - PADDLE_WIDTH/2,
+            y: H - 30,
+            w: PADDLE_WIDTH,
+            h: PADDLE_HEIGHT,
+            speed: 8
+        };
+
+        let ball = {
+            x: W/2,
+            y: H - 45,
+            r: BALL_SIZE,
+            dx: 0,
+            dy: 0,
+            speed: 4.5,
+            stuck: true,
+            fire: false,
+            wide: false
+        };
+
+        let balls = [];
+        let blocks = [];
+        let bonuses = [];
+        let particles = [];
+        let lasers = [];
+        let keys = { left: false, right: false };
+        let gameLoopInterval = null;
+
+        // ---------- SAVE ----------
+        function saveProgress() {
+            try {
+                const data = {
+                    level: game.level,
+                    score: game.score,
+                    lives: game.lives,
+                    bestScore: game.bestScore
+                };
+                localStorage.setItem('arkanoidProgress', JSON.stringify(data));
+            } catch(e) {}
+        }
+
+        function loadProgress() {
+            try {
+                const data = JSON.parse(localStorage.getItem('arkanoidProgress'));
+                if (data) {
+                    game.level = data.level || 1;
+                    game.score = data.score || 0;
+                    game.lives = data.lives || 3;
+                    game.bestScore = data.bestScore || 0;
+                    if (game.level > 30) game.level = 30;
+                    return true;
+                }
+            } catch(e) {}
+            return false;
+        }
+
+        // ---------- LEVEL GENERATOR (легший) ----------
+        function generateLevel(level) {
+            blocks = [];
+            bonuses = [];
+            lasers = [];
+            balls = [];
+            clearBonuses();
+
+            // Скидаємо бонуси м'яча
+            ball.fire = false;
+            ball.wide = false;
+            ball.speed = 4.5;
+            paddle.w = PADDLE_WIDTH;
+            paddle.sticky = false;
+
+            const rows = 3 + Math.min(Math.floor(level / 4), 4);
+            const cols = 6 + Math.min(Math.floor(level / 5), 3);
+            const blockW = (W - 40 - (cols - 1) * 4) / cols;
+            const blockH = 18;
+            const offsetX = 20;
+            const offsetY = 50;
+
+            // Рівні з босами (кожен 7-й рівень, а не 5-й)
+            const isBossLevel = level % 7 === 0;
+
+            if (isBossLevel) {
+                // Бос-рівень - менше блоків
+                const bossRows = 1 + Math.floor(level / 7);
+                for (let r = 0; r < bossRows; r++) {
+                    for (let c = 0; c < cols - 2; c++) {
+                        const hp = 1 + Math.floor(level / 7);
+                        const colors = ['#ff6b6b', '#f0932b', '#f9ca24', '#6ab04c', '#4ecdc4', '#a777e3'];
+                        const color = colors[Math.floor(Math.random() * colors.length)];
+                        blocks.push({
+                            x: offsetX + c * (blockW + 4) + blockW/2,
+                            y: offsetY + r * (blockH + 4) + 30,
+                            w: blockW,
+                            h: blockH,
+                            hp: hp,
+                            maxHp: hp,
+                            color: color,
+                            points: 15 * hp,
+                            isBossBlock: true
+                        });
+                    }
+                }
+
+                // Бос
+                window.boss = {
+                    x: W/2 - (BOSS_PADDLE_WIDTH || 100)/2,
+                    y: 20,
+                    w: 100 + level * 1.5,
+                    h: 16 + level * 0.5,
+                    hp: 2 + Math.floor(level / 4),
+                    maxHp: 2 + Math.floor(level / 4),
+                    speed: 0.8 + level * 0.03,
+                    dir: 1,
+                    shootTimer: 0,
+                    shootInterval: Math.max(80, 200 - level * 2),
+                    active: true
+                };
+            } else {
+                // Звичайний рівень - менше блоків, менше HP
+                const hpBase = 1;
+                const colors = ['#ff6b6b', '#f0932b', '#f9ca24', '#6ab04c', '#4ecdc4', '#a777e3', '#4a69bd', '#f8a5c2'];
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        // Пропускаємо більше блоків для легкості
+                        if (Math.random() < 0.15 + level * 0.005) continue;
+
+                        const hp = 1;
+                        const color = colors[(r + c) % colors.length];
+                        const points = 10 * (1 + Math.floor(level / 10));
+
+                        blocks.push({
+                            x: offsetX + c * (blockW + 4),
+                            y: offsetY + r * (blockH + 4),
+                            w: blockW,
+                            h: blockH,
+                            hp: hp,
+                            maxHp: hp,
+                            color: color,
+                            points: points,
+                            isBossBlock: false
+                        });
+                    }
+                }
+            }
+
+            // Якщо блоків мало - додаємо ще
+            if (blocks.length < 5 && !isBossLevel) {
+                for (let i = 0; i < 6; i++) {
+                    const c = i % cols;
+                    const r = Math.floor(i / cols);
+                    blocks.push({
+                        x: offsetX + c * (blockW + 4),
+                        y: offsetY + r * (blockH + 4) + 20,
+                        w: blockW,
+                        h: blockH,
+                        hp: 1,
+                        maxHp: 1,
+                        color: ['#ff6b6b', '#f9ca24', '#4ecdc4', '#a777e3', '#6ab04c', '#f8a5c2'][i % 6],
+                        points: 10,
+                        isBossBlock: false
+                    });
+                }
+            }
+
+            resetBall();
+            paddle.x = W/2 - paddle.w/2;
+            game.state = 'waiting';
+            updateUI();
+            updateBonusUI();
+        }
+
+        // ---------- BONUS SYSTEM ----------
+        function spawnBonus(x, y) {
+            if (Math.random() > 0.35) return;
+
+            const type = BONUS_TYPES[Math.floor(Math.random() * BONUS_TYPES.length)];
+            bonuses.push({
+                x: x - 10,
+                y: y,
+                w: 20,
+                h: 20,
+                type: type,
+                dy: 1.8,
+                active: true,
+                pulse: 0
+            });
+        }
+
+        function applyBonus(type) {
+            // Очищаємо попередній бонус цього типу
+            if (activeBonuses[type.id] && activeBonuses[type.id].timer) {
+                clearTimeout(activeBonuses[type.id].timer);
+            }
+
+            const duration = 8000;
+
+            switch(type.id) {
+                case 'expand':
+                    paddle.w = Math.min(PADDLE_WIDTH * 1.6, 150);
+                    showBonusEffect('expand', true);
+                    activeBonuses.expand.active = true;
+                    activeBonuses.expand.timer = setTimeout(() => {
+                        paddle.w = PADDLE_WIDTH;
+                        activeBonuses.expand.active = false;
+                        showBonusEffect('expand', false);
+                        updateBonusUI();
+                    }, duration);
+                    break;
+
+                case 'fire':
+                    ball.fire = true;
+                    showBonusEffect('fire', true);
+                    activeBonuses.fire.active = true;
+                    activeBonuses.fire.timer = setTimeout(() => {
+                        ball.fire = false;
+                        activeBonuses.fire.active = false;
+                        showBonusEffect('fire', false);
+                        updateBonusUI();
+                    }, duration);
+                    break;
+
+                case 'multi':
+                    if (balls.length === 0) {
+                        for (let i = 0; i < 3; i++) {
+                            const angle = -Math.PI/2 + (i - 1) * 0.4;
+                            const speed = ball.speed || 4.5;
+                            balls.push({
+                                x: ball.x + (i - 1) * 15,
+                                y: ball.y - 10,
+                                r: BALL_SIZE,
+                                dx: Math.cos(angle) * speed,
+                                dy: Math.sin(angle) * speed,
+                                fire: ball.fire,
+                                wide: ball.wide
+                            });
+                        }
+                        showBonusEffect('multi', true);
+                        activeBonuses.multi.active = true;
+                        activeBonuses.multi.timer = setTimeout(() => {
+                            balls = [];
+                            activeBonuses.multi.active = false;
+                            showBonusEffect('multi', false);
+                            updateBonusUI();
+                        }, duration);
+                    }
+                    break;
+
+                case 'sticky':
+                    paddle.sticky = true;
+                    showBonusEffect('sticky', true);
+                    activeBonuses.sticky.active = true;
+                    activeBonuses.sticky.timer = setTimeout(() => {
+                        paddle.sticky = false;
+                        activeBonuses.sticky.active = false;
+                        showBonusEffect('sticky', false);
+                        updateBonusUI();
+                    }, duration);
+                    break;
+
+                case 'wide':
+                    ball.wide = true;
+                    showBonusEffect('wide', true);
+                    activeBonuses.wide.active = true;
+                    activeBonuses.wide.timer = setTimeout(() => {
+                        ball.wide = false;
+                        activeBonuses.wide.active = false;
+                        showBonusEffect('wide', false);
+                        updateBonusUI();
+                    }, duration);
+                    break;
+
+                case 'slow':
+                    ball.speed = Math.max(2.5, ball.speed - 1.5);
+                    showBonusEffect('slow', true);
+                    activeBonuses.slow.active = true;
+                    activeBonuses.slow.timer = setTimeout(() => {
+                        ball.speed = 4.5;
+                        activeBonuses.slow.active = false;
+                        showBonusEffect('slow', false);
+                        updateBonusUI();
+                    }, duration);
+                    break;
+
+                case 'life':
+                    game.lives = Math.min(game.lives + 1, game.maxLives);
+                    updateUI();
+                    // Ефект +1 життя
+                    showFloatingText('❤️ +1 ЖИТТЯ!', W/2, H/2 - 50, '#ff6b6b');
+                    break;
+
+                case 'laser':
+                    const laserCount = 3;
+                    for (let i = 0; i < laserCount; i++) {
+                        setTimeout(() => {
+                            if (game.state !== 'gameover') {
+                                lasers.push({
+                                    x: paddle.x + paddle.w/2 - 3 + (i - 1) * 15,
+                                    y: paddle.y - 5,
+                                    w: 4,
+                                    h: 15,
+                                    speed: 9
+                                });
+                            }
+                        }, i * 150);
+                    }
+                    showFloatingText('🔫 ЛАЗЕР!', W/2, H/2 - 50, '#00d2d3');
+                    break;
+
+                case 'shrink':
+                    paddle.w = Math.max(PADDLE_WIDTH * 0.6, 45);
+                    showFloatingText('⬜ Звуження!', W/2, H/2 - 50, '#ff6b6b');
+                    setTimeout(() => {
+                        paddle.w = PADDLE_WIDTH;
+                    }, 5000);
+                    break;
+
+                case 'fast':
+                    ball.speed = Math.min(7, ball.speed + 1.5);
+                    showFloatingText('⚡ Прискорення!', W/2, H/2 - 50, '#ff6b6b');
+                    setTimeout(() => {
+                        ball.speed = 4.5;
+                    }, 5000);
+                    break;
+            }
+
+            updateBonusUI();
+            saveProgress();
+        }
+
+        function showBonusEffect(id, active) {
+            const el = document.getElementById('bonus' + id.charAt(0).toUpperCase() + id.slice(1));
+            if (el) {
+                el.classList.toggle('active', active);
+            }
+        }
+
+        function clearBonuses() {
+            Object.keys(activeBonuses).forEach(key => {
+                if (activeBonuses[key].timer) {
+                    clearTimeout(activeBonuses[key].timer);
+                }
+                activeBonuses[key].active = false;
+            });
+            paddle.w = PADDLE_WIDTH;
+            paddle.sticky = false;
+            ball.fire = false;
+            ball.wide = false;
+            ball.speed = 4.5;
+            balls = [];
+            updateBonusUI();
+        }
+
+        function updateBonusUI() {
+            document.querySelectorAll('.bonus-tag').forEach(el => {
+                const id = el.id.replace('bonus', '').toLowerCase();
+                if (activeBonuses[id]) {
+                    el.classList.toggle('active', activeBonuses[id].active);
+                }
+            });
+        }
+
+        // ---------- FLOATING TEXT ----------
+        function showFloatingText(text, x, y, color) {
+            particles.push({
+                x: x,
+                y: y,
+                text: text,
+                color: color || '#fff',
+                life: 1,
+                type: 'text',
+                dy: -1.5
+            });
+        }
+
+        // ---------- RESET BALL ----------
+        function resetBall() {
+            ball.x = paddle.x + paddle.w/2;
+            ball.y = paddle.y - ball.r;
+            ball.dx = 0;
+            ball.dy = 0;
+            ball.stuck = true;
+            balls = [];
+            game.state = 'waiting';
+        }
+
+        // ---------- UPDATE ----------
+        function update() {
+            if (game.state === 'gameover') return;
+
+            // Paddle
+            if (keys.left) paddle.x -= paddle.speed;
+            if (keys.right) paddle.x += paddle.speed;
+            paddle.x = Math.max(0, Math.min(W - paddle.w, paddle.x));
+
+            // Ball stuck
+            if (ball.stuck) {
+                ball.x = paddle.x + paddle.w/2;
+                ball.y = paddle.y - ball.r;
+                return;
+            }
+
+            // Main ball
+            ball.x += ball.dx;
+            ball.y += ball.dy;
+
+            // Стінки
+            if (ball.x - ball.r/2 < 0 || ball.x + ball.r/2 > W) ball.dx *= -1;
+            if (ball.y - ball.r/2 < 0) ball.dy *= -1;
+
+            // Платформа
+            if (ball.dy > 0 && ball.y + ball.r/2 >= paddle.y &&
+                ball.y + ball.r/2 <= paddle.y + paddle.h + 10 &&
+                ball.x >= paddle.x && ball.x <= paddle.x + paddle.w) {
+                const hitPos = (ball.x - paddle.x) / paddle.w;
+                const angle = (hitPos - 0.5) * 1.2;
+                const speed = Math.sqrt(ball.dx * ball.dx + ball.dy * ball.dy);
+                ball.dx = Math.sin(angle) * speed;
+                ball.dy = -Math.cos(angle) * speed;
+                if (paddle.sticky) {
+                    ball.stuck = true;
+                }
+                game.combo = 0;
+            }
+
+            // Втрата м'яча
+            if (ball.y - ball.r/2 > H) {
+                if (balls.length > 0) {
+                    // Якщо є додаткові м'ячі - видаляємо один
+                    balls.pop();
+                    resetBall();
+                    return;
+                }
+                game.lives--;
+                if (game.lives <= 0) {
+                    game.state = 'gameover';
+                    if (game.score > game.bestScore) {
+                        game.bestScore = game.score;
+                        localStorage.setItem('arkanoidBest', game.bestScore);
+                    }
+                    updateUI();
+                    return;
+                }
+                resetBall();
+                updateUI();
+                return;
+            }
+
+            // Блоки
+            for (let i = blocks.length - 1; i >= 0; i--) {
+                const block = blocks[i];
+                if (ball.x + ball.r/2 > block.x && ball.x - ball.r/2 < block.x + block.w &&
+                    ball.y + ball.r/2 > block.y && ball.y - ball.r/2 < block.y + block.h) {
+                    // Визначаємо сторону зіткнення
+                    const overlapX = Math.min(ball.x + ball.r/2, block.x + block.w) - Math.max(ball.x - ball.r/2, block.x);
+                    const overlapY = Math.min(ball.y + ball.r/2, block.y + block.h) - Math.max(ball.y - ball.r/2, block.y);
+                    if (overlapX < overlapY) ball.dx *= -1;
+                    else ball.dy *= -1;
+
+                    block.hp--;
+                    if (block.hp <= 0 || ball.fire) {
+                        const points = block.points || 10;
+                        game.score += points;
+                        // Партикли
+                        for (let p = 0; p < 10; p++) {
+                            particles.push({
+                                x: block.x + block.w/2,
+                                y: block.y + block.h/2,
+                                dx: (Math.random() - 0.5) * 7,
+                                dy: (Math.random() - 0.5) * 7,
+                                life: 1,
+                                size: 3 + Math.random() * 4,
+                                color: block.color,
+                                type: 'spark'
+                            });
+                        }
+                        spawnBonus(block.x + block.w/2, block.y + block.h/2);
+                        blocks.splice(i, 1);
+                        game.combo++;
+                        updateUI();
+
+                        if (blocks.length === 0 && !window.boss) {
+                            game.state = 'levelcomplete';
+                            setTimeout(() => nextLevel(), 1000);
+                        }
+                    }
+                    break;
+                }
+            }
+
+            // Бос
+            if (window.boss && window.boss.active) {
+                const b = window.boss;
+                b.x += b.speed * b.dir;
+                if (b.x < 10 || b.x + b.w > W - 10) b.dir *= -1;
+
+                // Стрільба
+                b.shootTimer++;
+                if (b.shootTimer >= b.shootInterval) {
+                    b.shootTimer = 0;
+                    particles.push({
+                        x: b.x + b.w/2 - 4,
+                        y: b.y + b.h,
+                        w: 6,
+                        h: 12,
+                        speed: 1.5 + game.level * 0.05,
+                        type: 'bullet',
+                        active: true
+                    });
+                }
+
+                // Зіткнення м'яча з босом
+                if (ball.x + ball.r/2 > b.x && ball.x - ball.r/2 < b.x + b.w &&
+                    ball.y + ball.r/2 > b.y && ball.y - ball.r/2 < b.y + b.h) {
+                    ball.dy *= -1;
+                    b.hp--;
+                    if (b.hp <= 0) {
+                        b.active = false;
+                        window.boss = null;
+                        game.score += 100;
+                        game.state = 'levelcomplete';
+                        setTimeout(() => nextLevel(), 1000);
+                    }
+                    updateUI();
+                }
+            }
+
+            // Додаткові м'ячі
+            for (let i = balls.length - 1; i >= 0; i--) {
+                const b = balls[i];
+                b.x += b.dx;
+                b.y += b.dy;
+
+                if (b.x - b.r/2 < 0 || b.x + b.r/2 > W) b.dx *= -1;
+                if (b.y - b.r/2 < 0) b.dy *= -1;
+
+                if (b.y + b.r/2 > H) {
+                    balls.splice(i, 1);
+                    continue;
+                }
+
+                // Платформа
+                if (b.dy > 0 && b.y + b.r/2 >= paddle.y &&
+                    b.y + b.r/2 <= paddle.y + paddle.h + 10 &&
+                    b.x >= paddle.x && b.x <= paddle.x + paddle.w) {
+                    const hitPos = (b.x - paddle.x) / paddle.w;
+                    const angle = (hitPos - 0.5) * 1.2;
+                    const speed = Math.sqrt(b.dx * b.dx + b.dy * b.dy);
+                    b.dx = Math.sin(angle) * speed;
+                    b.dy = -Math.cos(angle) * speed;
+                }
+
+                // Блоки
+                for (let j = blocks.length - 1; j >= 0; j--) {
+                    const block = blocks[j];
+                    if (b.x + b.r/2 > block.x && b.x - b.r/2 < block.x + block.w &&
+                        b.y + b.r/2 > block.y && b.y - b.r/2 < block.y + block.h) {
+                        const overlapX = Math.min(b.x + b.r/2, block.x + block.w) - Math.max(b.x - b.r/2, block.x);
+                        const overlapY = Math.min(b.y + b.r/2, block.y + block.h) - Math.max(b.y - b.r/2, block.y);
+                        if (overlapX < overlapY) b.dx *= -1;
+                        else b.dy *= -1;
+
+                        block.hp--;
+                        if (block.hp <= 0 || b.fire) {
+                            game.score += block.points || 10;
+                            for (let p = 0; p < 8; p++) {
+                                particles.push({
+                                    x: block.x + block.w/2,
+                                    y: block.y + block.h/2,
+                                    dx: (Math.random() - 0.5) * 6,
+                                    dy: (Math.random() - 0.5) * 6,
+                                    life: 1,
+                                    size: 3 + Math.random() * 4,
+                                    color: block.color,
+                                    type: 'spark'
+                                });
+                            }
+                            spawnBonus(block.x + block.w/2, block.y + block.h/2);
+                            blocks.splice(j, 1);
+                            updateUI();
+                            if (blocks.length === 0 && !window.boss) {
+                                game.state = 'levelcomplete';
+                                setTimeout(() => nextLevel(), 1000);
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+
+            // Бонуси
+            for (let i = bonuses.length - 1; i >= 0; i--) {
+                const bonus = bonuses[i];
+                bonus.y += bonus.dy;
+                bonus.pulse += 0.05;
+                if (bonus.y > H) {
+                    bonuses.splice(i, 1);
+                    continue;
+                }
+                if (bonus.y + bonus.h >= paddle.y && bonus.y <= paddle.y + paddle.h &&
+                    bonus.x + bonus.w >= paddle.x && bonus.x <= paddle.x + paddle.w) {
+                    applyBonus(bonus.type);
+                    bonuses.splice(i, 1);
+                }
+            }
+
+            // Лазери
+            for (let i = lasers.length - 1; i >= 0; i--) {
+                const laser = lasers[i];
+                laser.y -= laser.speed;
+                if (laser.y < 0) {
+                    lasers.splice(i, 1);
+                    continue;
+                }
+                for (let j = blocks.length - 1; j >= 0; j--) {
+                    const block = blocks[j];
+                    if (laser.x < block.x + block.w && laser.x + laser.w > block.x &&
+                        laser.y < block.y + block.h && laser.y + laser.h > block.y) {
+                        block.hp--;
+                        if (block.hp <= 0) {
+                            game.score += block.points || 10;
+                            for (let p = 0; p < 8; p++) {
+                                particles.push({
+                                    x: block.x + block.w/2,
+                                    y: block.y + block.h/2,
+                                    dx: (Math.random() - 0.5) * 6,
+                                    dy: (Math.random() - 0.5) * 6,
+                                    life: 1,
+                                    size: 3 + Math.random() * 4,
+                                    color: block.color,
+                                    type: 'spark'
+                                });
+                            }
+                            spawnBonus(block.x + block.w/2, block.y + block.h/2);
+                            blocks.splice(j, 1);
+                            updateUI();
+                            if (blocks.length === 0 && !window.boss) {
+                                game.state = 'levelcomplete';
+                                setTimeout(() => nextLevel(), 1000);
+                            }
+                        }
+                        lasers.splice(i, 1);
+                        break;
+                    }
+                }
+                // Бос
+                if (window.boss && window.boss.active && lasers[i]) {
+                    const b = window.boss;
+                    if (laser.x < b.x + b.w && laser.x + laser.w > b.x &&
+                        laser.y < b.y + b.h && laser.y + laser.h > b.y) {
+                        b.hp--;
+                        lasers.splice(i, 1);
+                        if (b.hp <= 0) {
+                            b.active = false;
+                            window.boss = null;
+                            game.score += 100;
+                            game.state = 'levelcomplete';
+                            setTimeout(() => nextLevel(), 1000);
+                        }
+                        updateUI();
+                    }
+                }
+            }
+
+            // Партикли
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                if (p.type === 'spark') {
+                    p.x += p.dx || 0;
+                    p.y += p.dy || 0;
+                    p.life -= 0.025;
+                    if (p.life <= 0) particles.splice(i, 1);
+                } else if (p.type === 'bullet') {
+                    p.y += p.speed || 2;
+                    if (p.y > H) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+                    if (p.y + p.h >= paddle.y && p.y <= paddle.y + paddle.h &&
+                        p.x + p.w >= paddle.x && p.x <= paddle.x + paddle.w) {
+                        game.lives--;
+                        particles.splice(i, 1);
+                        if (game.lives <= 0) {
+                            game.state = 'gameover';
+                            if (game.score > game.bestScore) {
+                                game.bestScore = game.score;
+                                localStorage.setItem('arkanoidBest', game.bestScore);
+                            }
+                            updateUI();
+                            return;
+                        }
+                        resetBall();
+                        updateUI();
+                    }
+                } else if (p.type === 'text') {
+                    p.y += p.dy || -1;
+                    p.life -= 0.015;
+                    if (p.life <= 0) particles.splice(i, 1);
+                }
+            }
+
+            updateUI();
+        }
+
+        // ---------- DRAW ----------
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+
+            // Background
+            const grad = ctx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, '#0a0a1a');
+            grad.addColorStop(0.5, '#141430');
+            grad.addColorStop(1, '#1a1a3a');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+
+            // Grid
+            ctx.strokeStyle = 'rgba(255,255,255,0.02)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < W; x += 30) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, H);
+                ctx.stroke();
+            }
+            for (let y = 0; y < H; y += 30) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(W, y);
+                ctx.stroke();
+            }
+
+            // Blocks
+            for (const block of blocks) {
+                const alpha = block.hp / block.maxHp;
+                ctx.fillStyle = block.color;
+                ctx.globalAlpha = 0.5 + 0.5 * alpha;
+                ctx.shadowColor = block.color;
+                ctx.shadowBlur = 10;
+                ctx.fillRect(block.x, block.y, block.w, block.h);
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1;
+
+                if (block.hp > 1) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                    ctx.font = '10px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(block.hp, block.x + block.w/2, block.y + block.h/2 + 4);
+                }
+            }
+
+            // Boss
+            if (window.boss && window.boss.active) {
+                const b = window.boss;
+                ctx.fillStyle = '#ff6b6b';
+                ctx.shadowColor = '#ff6b6b';
+                ctx.shadowBlur = 20;
+                ctx.fillRect(b.x, b.y, b.w, b.h);
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = 'rgba(255,255,255,0.1)';
+                ctx.fillRect(b.x, b.y - 10, b.w, 6);
+                ctx.fillStyle = '#ff6b6b';
+                ctx.fillRect(b.x, b.y - 10, b.w * (b.hp / b.maxHp), 6);
+
+                ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                ctx.font = '10px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(`👾 БОС ${Math.floor(game.level/7)}`, b.x + b.w/2, b.y - 14);
+
+                ctx.fillStyle = 'rgba(255,255,255,0.8)';
+                ctx.fillRect(b.x + 10, b.y + 3, 8, 8);
+                ctx.fillRect(b.x + b.w - 18, b.y + 3, 8, 8);
+                ctx.fillStyle = '#222';
+                ctx.fillRect(b.x + 12 + (b.dir > 0 ? 3 : 0), b.y + 5, 4, 4);
+                ctx.fillRect(b.x + b.w - 16 + (b.dir > 0 ? 3 : 0), b.y + 5, 4, 4);
+            }
+
+            // Bonuses
+            for (const bonus of bonuses) {
+                const pulse = Math.sin(bonus.pulse) * 0.1 + 1;
+                ctx.fillStyle = bonus.type.color;
+                ctx.shadowColor = bonus.type.color;
+                ctx.shadowBlur = 20;
+                const cx = bonus.x + bonus.w/2;
+                const cy = bonus.y + bonus.h/2;
+                const size = bonus.w/2 * pulse;
+                ctx.beginPath();
+                ctx.arc(cx, cy, size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#fff';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(bonus.type.icon, cx, cy + 5);
+            }
+
+            // Particles
+            for (const p of particles) {
+                if (p.type === 'spark') {
+                    ctx.globalAlpha = p.life || 1;
+                    ctx.fillStyle = p.color || '#fff';
+                    ctx.shadowColor = p.color || '#fff';
+                    ctx.shadowBlur = 10;
+                    ctx.fillRect(p.x - p.size/2, p.y - p.size/2, p.size, p.size);
+                    ctx.shadowBlur = 0;
+                    ctx.globalAlpha = 1;
+                } else if (p.type === 'bullet') {
+                    ctx.fillStyle = '#ff6b6b';
+                    ctx.shadowColor = '#ff6b6b';
+                    ctx.shadowBlur = 15;
+                    ctx.fillRect(p.x, p.y, p.w, p.h);
+                    ctx.shadowBlur = 0;
+                } else if (p.type === 'text') {
+                    ctx.globalAlpha = p.life || 1;
+                    ctx.fillStyle = p.color || '#fff';
+                    ctx.font = 'bold 24px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.shadowColor = p.color || '#fff';
+                    ctx.shadowBlur = 20;
+                    ctx.fillText(p.text, p.x, p.y);
+                    ctx.shadowBlur = 0;
+                    ctx.globalAlpha = 1;
+                }
+            }
+
+            // Lasers
+            for (const laser of lasers) {
+                ctx.fillStyle = '#00d2d3';
+                ctx.shadowColor = '#00d2d3';
+                ctx.shadowBlur = 20;
+                ctx.fillRect(laser.x, laser.y, laser.w, laser.h);
+                ctx.shadowBlur = 0;
+            }
+
+            // Paddle
+            ctx.fillStyle = '#6e8efb';
+            ctx.shadowColor = '#6e8efb';
+            ctx.shadowBlur = 20;
+            ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = 'rgba(255,255,255,0.1)';
+            ctx.fillRect(paddle.x + 5, paddle.y + 2, paddle.w - 10, 3);
+
+            // Ball(s)
+            const allBalls = [ball, ...balls];
+            for (const b of allBalls) {
+                if (b.stuck) continue;
+                const color = b.fire ? '#ff6b6b' : (b.wide ? '#f9ca24' : '#fff');
+                ctx.fillStyle = color;
+                ctx.shadowColor = color;
+                ctx.shadowBlur = b.fire ? 25 : 15;
+                const radius = (b.r/2) + (b.wide ? 3 : 0);
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            // Stuck ball
+            if (ball.stuck) {
+                ctx.fillStyle = '#fff';
+                ctx.shadowColor = '#fff';
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.arc(ball.x, ball.y, ball.r/2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            // UI
+            ctx.fillStyle = 'rgba(255,255,255,0.1)';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Рівень ${game.level}`, 10, 20);
+            if (blocks.length > 0) {
+                ctx.fillText(`Блоків: ${blocks.length}`, 10, 38);
+            }
+
+            if (game.state === 'waiting') {
+                ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Натисніть ПРОБІЛ або 🚀 щоб запустити м\'яч', W/2, H/2 + 40);
+            }
+            if (game.state === 'levelcomplete') {
+                ctx.fillStyle = 'rgba(78, 205, 196, 0.3)';
+                ctx.font = '28px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('🎉 РІВЕНЬ ПРОЙДЕНО!', W/2, H/2);
+            }
+            if (game.state === 'gameover') {
+                ctx.fillStyle = 'rgba(255, 107, 107, 0.3)';
+                ctx.font = '32px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('💀 ГРА ЗАКІНЧЕНА', W/2, H/2 - 20);
+                ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                ctx.font = '18px Arial';
+                ctx.fillText(`Очки: ${game.score}`, W/2, H/2 + 30);
+            }
+        }
+
+        // ---------- NEXT LEVEL ----------
+        function nextLevel() {
+            if (game.level >= 30) {
+                game.state = 'gameover';
+                if (game.score > game.bestScore) {
+                    game.bestScore = game.score;
+                    localStorage.setItem('arkanoidBest', game.bestScore);
+                }
+                updateUI();
+                return;
+            }
+            game.level++;
+            window.boss = null;
+            generateLevel(game.level);
+            saveProgress();
+            updateUI();
+            updateBonusUI();
+        }
+
+        // ---------- UPDATE UI ----------
+        function updateUI() {
+            scoreDisplay.textContent = game.score;
+            levelDisplay.textContent = game.level;
+            bestDisplay.textContent = game.bestScore;
+
+            livesDisplay.innerHTML = '';
+            for (let i = 0; i < game.maxLives; i++) {
+                const span = document.createElement('span');
+                span.className = `life ${i < game.lives ? 'active' : ''}`;
+                span.textContent = '❤️';
+                livesDisplay.appendChild(span);
+            }
+        }
+
+        // ---------- LAUNCH ----------
+        function launchBall() {
+            if (game.state === 'waiting' && ball.stuck) {
+                game.state = 'playing';
+                ball.stuck = false;
+                const angle = -Math.PI/2 + (Math.random() - 0.5) * 0.5;
+                const speed = ball.speed || 4.5;
+                ball.dx = Math.cos(angle) * speed;
+                ball.dy = Math.sin(angle) * speed;
+            } else if (game.state === 'gameover') {
+                restartGame();
+            }
+        }
+
+        // ---------- RESTART ----------
+        function restartGame() {
+            game.score = 0;
+            game.level = 1;
+            game.lives = 3;
+            game.state = 'waiting';
+            window.boss = null;
+            clearBonuses();
+            generateLevel(1);
+            saveProgress();
+            updateUI();
+            updateBonusUI();
+        }
+
+        // ---------- KEYBOARD ----------
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                keys.left = true;
+                e.preventDefault();
+            }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                keys.right = true;
+                e.preventDefault();
+            }
+            if (e.key === ' ') {
+                e.preventDefault();
+                launchBall();
+            }
+            if (e.key === 'r' || e.key === 'R') {
+                restartGame();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                keys.left = false;
+                e.preventDefault();
+            }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                keys.right = false;
+                e.preventDefault();
+            }
+        });
+
+        // ---------- MOBILE ----------
+        document.getElementById('mLeft').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            keys.left = true;
+        });
+        document.getElementById('mLeft').addEventListener('touchend', () => {
+            keys.left = false;
+        });
+        document.getElementById('mRight').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            keys.right = true;
+        });
+        document.getElementById('mRight').addEventListener('touchend', () => {
+            keys.right = false;
+        });
+        document.getElementById('mLaunch').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            launchBall();
+        });
+
+        document.getElementById('mLeft').addEventListener('mousedown', () => { keys.left = true; });
+        document.getElementById('mLeft').addEventListener('mouseup', () => { keys.left = false; });
+        document.getElementById('mRight').addEventListener('mousedown', () => { keys.right = true; });
+        document.getElementById('mRight').addEventListener('mouseup', () => { keys.right = false; });
+        document.getElementById('mLaunch').addEventListener('click', launchBall);
+
+        // ---------- GAME LOOP ----------
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ---------- START ----------
+        document.getElementById('restartBtn').addEventListener('click', restartGame);
+
+        loadProgress();
+        generateLevel(game.level);
+        updateUI();
+        updateBonusUI();
+
+        gameLoop();
+
+        console.log('🏓 Арканоїд завантажено!');
+        console.log(`📊 Рівень: ${game.level}, Очки: ${game.score}`);
+        console.log('🎮 10 бонусів, 30 рівнів, боси кожен 7-й рівень!');
+        console.log('⌨️ Стрілки/WASD — рух, Пробіл — пуск, R — рестарт');
+    </script>
+
+</body>
+</html>

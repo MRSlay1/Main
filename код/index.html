@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Love Logika - Головна</title>
+    <style>
+        :root {
+            --primary: #6e8efb;
+            --secondary: #a777e3;
+            --accent: #ff6b6b;
+            --success: #00b894;
+            --warning: #f9ca24;
+            --light: #ffffff;
+            --dark: #2d2d44;
+            --bg-start: #0a0a1a;
+            --bg-end: #1a1a3e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            background: var(--bg-start);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Анімований фон з частинками */
+        .particles-container {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: floatParticle linear infinite;
+            opacity: 0.3;
+        }
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% {
+                transform: translateY(-100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Фонові круги */
+        .bg-circles {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(110, 142, 251, 0.05), transparent 70%);
+            animation: pulseCircle 8s ease-in-out infinite alternate;
+        }
+        .bg-circle:nth-child(1) {
+            width: 500px;
+            height: 500px;
+            top: -100px;
+            right: -100px;
+            animation-delay: 0s;
+        }
+        .bg-circle:nth-child(2) {
+            width: 400px;
+            height: 400px;
+            bottom: -80px;
+            left: -80px;
+            animation-delay: 2s;
+            background: radial-gradient(circle, rgba(167, 119, 227, 0.05), transparent 70%);
+        }
+        .bg-circle:nth-child(3) {
+            width: 300px;
+            height: 300px;
+            top: 40%;
+            left: 20%;
+            animation-delay: 4s;
+            background: radial-gradient(circle, rgba(255, 107, 107, 0.04), transparent 70%);
+        }
+        .bg-circle:nth-child(4) {
+            width: 250px;
+            height: 250px;
+            bottom: 30%;
+            right: 15%;
+            animation-delay: 1s;
+            background: radial-gradient(circle, rgba(0, 184, 148, 0.04), transparent 70%);
+        }
+        @keyframes pulseCircle {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.5; }
+            100% { transform: scale(1.3) translate(30px, -20px); opacity: 1; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 24px 40px;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Header */
+        header {
+            padding: 30px 0 20px;
+            position: relative;
+        }
+        
+        .logo {
+            font-size: 2.8rem;
+            font-weight: 800;
+            display: inline-block;
+            padding: 12px 32px;
+            border-radius: 60px;
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            user-select: none;
+            margin-bottom: 10px;
+        }
+        .logo:hover {
+            transform: scale(1.05) rotate(-2deg);
+            border-color: rgba(167, 119, 227, 0.3);
+            box-shadow: 0 15px 50px rgba(167, 119, 227, 0.15);
+        }
+        .logo .heart {
+            display: inline-block;
+            transition: all 0.3s;
+            color: var(--accent);
+        }
+        .logo:hover .heart {
+            animation: heartBeat 0.6s ease infinite;
+        }
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.3); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.2); }
+        }
+        .logo .logika {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 0.55rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 8px 0 6px;
+            background: linear-gradient(135deg, #fff, #b8a0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.25);
+            letter-spacing: 6px;
+            margin-bottom: 5px;
+        }
+
+        /* About project */
+        .about-project {
+            max-width: 650px;
+            margin: 10px auto 25px;
+            padding: 20px 28px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.04);
+            backdrop-filter: blur(10px);
+        }
+        .about-project p {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: rgba(255,255,255,0.55);
+        }
+        .about-project .highlight-text {
+            color: rgba(255,255,255,0.85);
+            font-weight: 500;
+        }
+        .about-project .accent-text {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        /* Theme toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 50px;
+            padding: 8px 16px;
+            color: rgba(255,255,255,0.6);
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.15);
+            color: #fff;
+        }
+        .theme-toggle .icon {
+            font-size: 1.1rem;
+        }
+
+        /* Main buttons */
+        nav {
+            margin: 20px 0 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+        }
+        
+        .main-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 38px;
+            border-radius: 60px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            border: none;
+            cursor: pointer;
+        }
+        .main-button .icon {
+            font-size: 1.4rem;
+        }
+
+        .main-button.primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            box-shadow: 0 8px 30px rgba(110, 142, 251, 0.25);
+        }
+        .main-button.primary:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 45px rgba(110, 142, 251, 0.35);
+        }
+
+        .main-button.success {
+            background: linear-gradient(135deg, var(--success), #00d2d3);
+            color: #fff;
+            box-shadow: 0 8px 30px rgba(0, 184, 148, 0.25);
+        }
+        .main-button.success:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 45px rgba(0, 184, 148, 0.35);
+        }
+
+        .main-button.warning {
+            background: linear-gradient(135deg, var(--warning), #f0932b);
+            color: #fff;
+            box-shadow: 0 8px 30px rgba(249, 202, 36, 0.2);
+        }
+        .main-button.warning:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 45px rgba(249, 202, 36, 0.3);
+        }
+
+        .main-button.accent {
+            background: linear-gradient(135deg, var(--accent), #ee5a24);
+            color: #fff;
+            box-shadow: 0 8px 30px rgba(255, 107, 107, 0.2);
+        }
+        .main-button.accent:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 45px rgba(255, 107, 107, 0.3);
+        }
+
+        .main-button::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255,255,255,0.05);
+            transform: rotate(45deg) translateX(-100%);
+            transition: all 0.6s;
+        }
+        .main-button:hover::after {
+            transform: rotate(45deg) translateX(100%);
+        }
+
+        /* Features - simplified */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin: 5px 0 20px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            width: 100%;
+        }
+        .feature-card {
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 16px;
+            padding: 16px 14px;
+            transition: all 0.4s ease;
+            cursor: default;
+        }
+        .feature-card:hover {
+            transform: translateY(-4px);
+            background: rgba(255,255,255,0.04);
+            border-color: rgba(255,255,255,0.08);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .feature-card .icon {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+        .feature-card h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.8);
+        }
+        .feature-card p {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.3);
+            margin-top: 3px;
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 5px 0 15px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-item .number {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffd700, #f0932b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-item .label {
+            font-size: 0.65rem;
+            color: rgba(255,255,255,0.2);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            padding: 20px 0 10px;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.12);
+            border-top: 1px solid rgba(255,255,255,0.03);
+            letter-spacing: 2px;
+        }
+        footer .highlight {
+            color: rgba(255,255,255,0.25);
+        }
+
+        /* Falling hearts */
+        .falling-heart {
+            position: fixed;
+            font-size: 1.5rem;
+            pointer-events: none;
+            z-index: 1000;
+            animation: fallHeart 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+        @keyframes fallHeart {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(300px) rotate(360deg) scale(0.2);
+                opacity: 0;
+            }
+        }
+
+        /* Toast notification */
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 14px 28px;
+            color: #fff;
+            font-size: 0.95rem;
+            z-index: 999;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            max-width: 90%;
+            text-align: center;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        .toast-notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.2rem; }
+            .logo { font-size: 2rem; padding: 10px 20px; }
+            .main-button { padding: 14px 28px; font-size: 1rem; }
+            .features { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .stats { gap: 20px; }
+            .stat-item .number { font-size: 1.6rem; }
+            .theme-toggle { top: 12px; right: 12px; padding: 5px 12px; font-size: 0.7rem; }
+            .bg-circle { display: none; }
+            .about-project { padding: 16px 20px; }
+            .about-project p { font-size: 0.9rem; }
+        }
+        @media (max-width: 450px) {
+            .features { grid-template-columns: 1fr; }
+            nav { flex-direction: column; align-items: center; }
+            .main-button { width: 100%; max-width: 280px; justify-content: center; padding: 14px 20px; font-size: 0.95rem; }
+            h1 { font-size: 1.8rem; }
+            .about-project { padding: 14px 16px; }
+            .about-project p { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Частинки фону -->
+    <div class="particles-container" id="particles"></div>
+
+    <!-- Круги фону -->
+    <div class="bg-circles">
+        <div class="bg-circle"></div>
+        <div class="bg-circle"></div>
+        <div class="bg-circle"></div>
+        <div class="bg-circle"></div>
+    </div>
+
+    <!-- Перемикач теми -->
+    <button class="theme-toggle" id="themeToggle">
+        <span class="icon">🎨</span>
+        <span id="themeLabel">Темна</span>
+    </button>
+
+    <div class="container">
+        <header>
+            <div class="logo" id="logo">
+                I <span class="heart">❤️</span> <span class="logika">Logika</span>
+                <span class="logo-badge">⭐</span>
+            </div>
+            <div class="subtitle">✦ МІЙ ОСОБИСТИЙ ПРОЕКТ ✦</div>
+            <h1>Мої досягнення</h1>
+        </header>
+
+        <!-- Про проект -->
+        <div class="about-project">
+            <p>
+                Я навчаюся в <span class="accent-text">Logika</span> і створюю цей проект як 
+                <span class="highlight-text">портфоліо своїх програм</span>. 
+                Тут зібрані всі ігри та програми, які я розробив під час курсу 
+                програмування. Кожен проект — це новий крок у моєму розвитку, 
+                від простих консольних програм до повноцінних ігор з графікою.
+                <br><br>
+                <span style="color: rgba(255,255,255,0.3); font-size: 0.9rem;">
+                    💡 Мета — показати, чого можна досягти, якщо наполегливо вчитися та любити те, що робиш.
+                </span>
+            </p>
+        </div>
+
+        <!-- Навігація -->
+        <nav>
+            <a href="game.html" class="main-button primary">
+                <span class="icon">🎮</span> Мої ігри
+            </a>
+            <a href="#" class="main-button success" id="projectsBtn">
+                <span class="icon">📁</span> Всі проекти
+            </a>
+            <a href="#" class="main-button warning" id="achievementsBtn">
+                <span class="icon">🏆</span> Мої досягнення
+            </a>
+            <a href="#" class="main-button accent" id="feedbackBtn">
+                <span class="icon">💬</span> Зворотній зв'язок
+            </a>
+        </nav>
+
+        <!-- Короткі факти -->
+        <div class="features">
+            <div class="feature-card">
+                <div class="icon">🎯</div>
+                <h4>Моя мета</h4>
+                <p>Створити власний ігровий всесвіт</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">💡</div>
+                <h4>Що я вчу</h4>
+                <p>Логіку, креативність, наполегливість</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🚀</div>
+                <h4>Мій прогрес</h4>
+                <p>Від простих програм до складних ігор</p>
+            </div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="stats">
+            <div class="stat-item">
+                <div class="number" id="gamesCount">10</div>
+                <div class="label">🎮 Створено ігор</div>
+            </div>
+            <div class="stat-item">
+                <div class="number" id="levelsCount">30</div>
+                <div class="label">📈 Рівнів у іграх</div>
+            </div>
+            <div class="stat-item">
+                <div class="number" id="hoursCount">120</div>
+                <div class="label">⏱️ Годин навчання</div>
+            </div>
+        </div>
+
+        <footer>
+            <span class="highlight">✦</span> I Love Logika — Мій шлях у програмуванні <span class="highlight">✦</span>
+            <br>
+            <span style="font-size: 0.6rem; opacity: 0.4;">Учень Logika · 2025 · Зроблено з ❤️</span>
+        </footer>
+    </div>
+
+    <script>
+        // ============================================================
+        //  🚀  ГОЛОВНА СТОРІНКА  —  Анімації та інтерактив
+        // ============================================================
+
+        // ---------- ЧАСТИНКИ ----------
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const colors = ['#6e8efb', '#a777e3', '#ff6b6b', '#f9ca24', '#00b894', '#4ecdc4'];
+            const sizes = [4, 6, 8, 10, 12];
+            
+            for (let i = 0; i < 45; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = sizes[Math.floor(Math.random() * sizes.length)];
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.animationDuration = (12 + Math.random() * 20) + 's';
+                particle.style.animationDelay = (Math.random() * 15) + 's';
+                particle.style.opacity = 0.1 + Math.random() * 0.25;
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // ---------- ТЕМИ ----------
+        let currentTheme = 'dark';
+        const themeToggle = document.getElementById('themeToggle');
+        const themeLabel = document.getElementById('themeLabel');
+
+        const themes = {
+            dark: {
+                bg: ['#0a0a1a', '#1a1a3e'],
+                text: '#ffffff',
+                card: 'rgba(255,255,255,0.02)'
+            },
+            light: {
+                bg: ['#f0edff', '#e8e0f5'],
+                text: '#2d2d44',
+                card: 'rgba(255,255,255,0.6)'
+            },
+            ocean: {
+                bg: ['#0a1628', '#0d2847'],
+                text: '#b8e6e6',
+                card: 'rgba(0,50,80,0.2)'
+            },
+            sunset: {
+                bg: ['#1a0a0a', '#3d1a0a'],
+                text: '#ffd4a8',
+                card: 'rgba(80,30,10,0.2)'
+            },
+            forest: {
+                bg: ['#0a1a0a', '#0d2d0d'],
+                text: '#b8d9b8',
+                card: 'rgba(0,50,0,0.2)'
+            }
+        };
+
+        function applyTheme(themeName) {
+            const theme = themes[themeName] || themes.dark;
+            document.body.style.background = `linear-gradient(135deg, ${theme.bg[0]}, ${theme.bg[1]})`;
+            document.body.style.color = theme.text;
+            themeLabel.textContent = themeName.charAt(0).toUpperCase() + themeName.slice(1);
+            
+            document.querySelectorAll('.feature-card').forEach(card => {
+                card.style.background = theme.card;
+            });
+            document.querySelectorAll('.about-project').forEach(el => {
+                el.style.background = theme.card;
+            });
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const themeNames = Object.keys(themes);
+            const currentIndex = themeNames.indexOf(currentTheme);
+            currentTheme = themeNames[(currentIndex + 1) % themeNames.length];
+            applyTheme(currentTheme);
+            
+            themeToggle.style.transform = 'rotate(360deg)';
+            setTimeout(() => {
+                themeToggle.style.transform = 'rotate(0deg)';
+            }, 300);
+        });
+
+        // ---------- СЕРЦЯ ----------
+        const logo = document.getElementById('logo');
+        
+        logo.addEventListener('click', function(e) {
+            const heart = document.createElement('div');
+            heart.className = 'falling-heart';
+            heart.textContent = ['❤️', '💜', '💙', '💚', '🧡', '💛'][Math.floor(Math.random() * 6)];
+            
+            const rect = logo.getBoundingClientRect();
+            heart.style.left = (rect.left + rect.width / 2 - 15 + (Math.random() - 0.5) * 60) + 'px';
+            heart.style.top = (rect.top + rect.height / 2 - 15) + 'px';
+            heart.style.fontSize = (1.2 + Math.random() * 1.2) + 'rem';
+            
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 2000);
+        });
+
+        // ---------- КНОПКИ ----------
+        document.getElementById('projectsBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            showNotification('📁 Всі проекти доступні в розділі "Мої ігри"');
+        });
+
+        document.getElementById('achievementsBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            showNotification('🏆 Твої досягнення: 10 ігор створено, 30 рівнів пройдено!');
+        });
+
+        document.getElementById('feedbackBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            showNotification('💬 Напиши мені: ilovelogika@example.com');
+        });
+
+        // ---------- НОВИЙ КОМПОНЕНТ ----------
+        function showNotification(message) {
+            const existing = document.querySelector('.toast-notification');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.add('show');
+            });
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 500);
+            }, 3500);
+        }
+
+        // ---------- СТАТИСТИКА З АНІМАЦІЄЮ ----------
+        function animateNumbers() {
+            const elements = document.querySelectorAll('.stat-item .number');
+            elements.forEach(el => {
+                const target = parseInt(el.textContent);
+                let current = 0;
+                const increment = Math.ceil(target / 30);
+                const interval = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(interval);
+                    }
+                    el.textContent = current;
+                }, 40);
+            });
+        }
+
+        setTimeout(animateNumbers, 300);
+
+        console.log('🚀 I Love Logika — Головна сторінка завантажена!');
+        console.log('👨‍🎓 Учень Logika · 10 ігор · 30 рівнів · 120+ годин');
+        console.log('❤️ Зроблено з любов\'ю');
+        console.log('🎨 Натисніть кнопку вгорі справа, щоб змінити тему!');
+    </script>
+
+</body>
+</html>

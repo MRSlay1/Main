@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Хрестики-Нулики - I Love Logika</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0e0f1f;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image:
+                radial-gradient(ellipse at 10% 20%, rgba(110, 142, 251, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(167, 119, 227, 0.06) 0%, transparent 50%);
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 40px;
+            padding: 40px 50px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        .back-button:hover {
+            background: rgba(110, 142, 251, 0.15);
+            border-color: #6e8efb;
+            transform: translateX(-4px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a777e3, #6e8efb, #ff6b9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header .subtitle {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+        .controls button {
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .controls button:hover {
+            background: rgba(167, 119, 227, 0.15);
+            border-color: #a777e3;
+        }
+        .controls button.active {
+            background: rgba(167, 119, 227, 0.25);
+            border-color: #a777e3;
+            box-shadow: 0 0 20px rgba(167, 119, 227, 0.15);
+        }
+        .controls .btn-restart {
+            background: rgba(255, 107, 107, 0.15);
+            border-color: rgba(255, 107, 107, 0.3);
+            color: #ff6b6b;
+        }
+        .controls .btn-restart:hover {
+            background: rgba(255, 107, 107, 0.25);
+        }
+
+        /* Status */
+        .status {
+            text-align: center;
+            padding: 14px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .status .turn-indicator {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .status .turn-x { color: #4ecdc4; }
+        .status .turn-o { color: #ff6b6b; }
+        .status .winner-x { color: #4ecdc4; }
+        .status .winner-o { color: #ff6b6b; }
+        .status .winner-draw { color: #ffd700; }
+
+        /* Score */
+        .score {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 25px;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .score span {
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        .score .score-x { color: #4ecdc4; }
+        .score .score-o { color: #ff6b6b; }
+        .score .score-draw { color: #ffd700; }
+
+        /* Board */
+        .board-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .board {
+            display: grid;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 1/1;
+        }
+        .board.size-3 { grid-template-columns: repeat(3, 1fr); }
+        .board.size-5 { grid-template-columns: repeat(5, 1fr); }
+        .board.size-7 { grid-template-columns: repeat(7, 1fr); }
+
+        .cell {
+            aspect-ratio: 1/1;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            user-select: none;
+            position: relative;
+            color: #fff;
+        }
+        .cell:hover:not(.taken):not(.game-over) {
+            background: rgba(167, 119, 227, 0.1);
+            border-color: rgba(167, 119, 227, 0.3);
+            transform: scale(1.02);
+        }
+        .cell.taken {
+            cursor: default;
+        }
+        .cell.taken.x { color: #4ecdc4; }
+        .cell.taken.o { color: #ff6b6b; }
+        .cell.win-cell {
+            animation: winPulse 0.8s ease infinite alternate;
+        }
+        .cell.win-cell.x { 
+            background: rgba(78, 205, 196, 0.2);
+            border-color: #4ecdc4;
+            box-shadow: 0 0 30px rgba(78, 205, 196, 0.2);
+        }
+        .cell.win-cell.o {
+            background: rgba(255, 107, 107, 0.2);
+            border-color: #ff6b6b;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.2);
+        }
+
+        @keyframes winPulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.06); }
+        }
+
+        /* Cell animations */
+        .cell.pop-in {
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px 16px;
+                border-radius: 24px;
+            }
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            .controls {
+                gap: 8px;
+            }
+            .controls button {
+                font-size: 0.75rem;
+                padding: 6px 14px;
+            }
+            .status {
+                font-size: 1rem;
+                padding: 10px;
+                min-height: 50px;
+            }
+            .cell {
+                font-size: 1.8rem;
+                border-radius: 8px;
+            }
+            .board {
+                gap: 4px;
+                padding: 5px;
+            }
+            .score {
+                gap: 20px;
+                font-size: 0.85rem;
+            }
+        }
+        @media (max-width: 400px) {
+            .cell {
+                font-size: 1.4rem;
+            }
+            .board {
+                gap: 3px;
+                padding: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="game.html" class="back-button">← До ігор</a>
+
+        <div class="header">
+            <h1>❌ Хрестики-Нулики ⭕</h1>
+            <div class="subtitle">Оберіть режим та розмір поля</div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="active" data-mode="bot" id="modeBot">🤖 Проти бота</button>
+            <button data-mode="pvp" id="modePvp">👥 2 гравці</button>
+            <button class="active" data-size="3" id="size3">3×3</button>
+            <button data-size="5" id="size5">5×5</button>
+            <button data-size="7" id="size7">7×7</button>
+            <button class="btn-restart" id="restartBtn">🔄 Нова гра</button>
+        </div>
+
+        <!-- Score -->
+        <div class="score">
+            <div>❌ <span class="score-x" id="scoreX">0</span></div>
+            <div>🤝 <span class="score-draw" id="scoreDraw">0</span></div>
+            <div>⭕ <span class="score-o" id="scoreO">0</span></div>
+        </div>
+
+        <!-- Status -->
+        <div class="status" id="status">
+            <span class="turn-indicator turn-x">❌</span>
+            <span>Хід гравця <strong>X</strong></span>
+        </div>
+
+        <!-- Board -->
+        <div class="board-wrapper">
+            <div class="board size-3" id="board"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  🎮  ХРЕСТИКИ-НУЛИКИ  —  Повна версія
+        // ============================================================
+
+        // ---------- STATE ----------
+        let board = [];
+        let currentPlayer = 'X';
+        let gameOver = false;
+        let mode = 'bot'; // 'bot' | 'pvp'
+        let size = 3;
+        let score = { X: 0, O: 0, draw: 0 };
+        let moveHistory = [];
+        let isBotThinking = false;
+
+        // DOM
+        const boardEl = document.getElementById('board');
+        const statusEl = document.getElementById('status');
+        const scoreXEl = document.getElementById('scoreX');
+        const scoreOEl = document.getElementById('scoreO');
+        const scoreDrawEl = document.getElementById('scoreDraw');
+
+        // ---------- INIT ----------
+        function initBoard() {
+            board = Array(size).fill(null).map(() => Array(size).fill(null));
+            currentPlayer = 'X';
+            gameOver = false;
+            moveHistory = [];
+            isBotThinking = false;
+            renderBoard();
+            updateStatus();
+        }
+
+        // ---------- RENDER ----------
+        function renderBoard() {
+            boardEl.className = `board size-${size}`;
+            boardEl.innerHTML = '';
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+                    cell.textContent = board[r][c] || '';
+                    if (board[r][c]) {
+                        cell.classList.add('taken', board[r][c].toLowerCase());
+                    }
+                    cell.addEventListener('click', () => handleCellClick(r, c));
+                    boardEl.appendChild(cell);
+                }
+            }
+            // Highlight winning cells
+            highlightWin();
+        }
+
+        function highlightWin() {
+            const win = checkWin();
+            if (win && win.winner) {
+                const cells = boardEl.querySelectorAll('.cell');
+                win.cells.forEach(([r, c]) => {
+                    const idx = r * size + c;
+                    if (cells[idx]) {
+                        cells[idx].classList.add('win-cell', win.winner.toLowerCase());
+                    }
+                });
+            }
+        }
+
+        function updateStatus() {
+            const win = checkWin();
+            let html = '';
+
+            if (gameOver) {
+                if (win && win.winner) {
+                    const emoji = win.winner === 'X' ? '❌' : '⭕';
+                    const cls = win.winner === 'X' ? 'winner-x' : 'winner-o';
+                    html = `<span class="${cls}">${emoji}</span> <strong>${win.winner}</strong> переміг! 🎉`;
+                } else if (win && win.draw) {
+                    html = `<span class="winner-draw">🤝</span> <strong>Нічия!</strong>`;
+                } else {
+                    html = 'Гра завершена';
+                }
+            } else {
+                const emoji = currentPlayer === 'X' ? '❌' : '⭕';
+                const cls = currentPlayer === 'X' ? 'turn-x' : 'turn-o';
+                const label = mode === 'bot' && currentPlayer === 'O' ? 'бот' : `гравець ${currentPlayer}`;
+                html = `<span class="turn-indicator ${cls}">${emoji}</span> Хід <strong>${label}</strong>`;
+            }
+
+            statusEl.innerHTML = html;
+        }
+
+        function updateScore() {
+            scoreXEl.textContent = score.X;
+            scoreOEl.textContent = score.O;
+            scoreDrawEl.textContent = score.draw;
+        }
+
+        // ---------- GAME LOGIC ----------
+        function handleCellClick(row, col) {
+            if (gameOver) return;
+            if (isBotThinking) return;
+            if (board[row][col] !== null) return;
+            if (mode === 'bot' && currentPlayer === 'O') return;
+
+            makeMove(row, col);
+        }
+
+        function makeMove(row, col) {
+            board[row][col] = currentPlayer;
+            moveHistory.push({ row, col, player: currentPlayer });
+            renderBoard();
+
+            const win = checkWin();
+            if (win && win.winner) {
+                gameOver = true;
+                score[win.winner]++;
+                updateScore();
+                updateStatus();
+                renderBoard();
+                return;
+            }
+            if (win && win.draw) {
+                gameOver = true;
+                score.draw++;
+                updateScore();
+                updateStatus();
+                renderBoard();
+                return;
+            }
+
+            // Switch player
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            updateStatus();
+
+            // Bot turn
+            if (mode === 'bot' && currentPlayer === 'O' && !gameOver) {
+                isBotThinking = true;
+                setTimeout(() => {
+                    botMove();
+                    isBotThinking = false;
+                }, 300 + Math.random() * 400);
+            }
+        }
+
+        // ---------- CHECK WIN ----------
+        function checkWin() {
+            // Check rows
+            for (let r = 0; r < size; r++) {
+                let first = board[r][0];
+                if (first !== null) {
+                    let allSame = true;
+                    for (let c = 1; c < size; c++) {
+                        if (board[r][c] !== first) { allSame = false; break; }
+                    }
+                    if (allSame) {
+                        const cells = Array.from({ length: size }, (_, i) => [r, i]);
+                        return { winner: first, cells };
+                    }
+                }
+            }
+
+            // Check columns
+            for (let c = 0; c < size; c++) {
+                let first = board[0][c];
+                if (first !== null) {
+                    let allSame = true;
+                    for (let r = 1; r < size; r++) {
+                        if (board[r][c] !== first) { allSame = false; break; }
+                    }
+                    if (allSame) {
+                        const cells = Array.from({ length: size }, (_, i) => [i, c]);
+                        return { winner: first, cells };
+                    }
+                }
+            }
+
+            // Check main diagonal
+            let first = board[0][0];
+            if (first !== null) {
+                let allSame = true;
+                for (let i = 1; i < size; i++) {
+                    if (board[i][i] !== first) { allSame = false; break; }
+                }
+                if (allSame) {
+                    const cells = Array.from({ length: size }, (_, i) => [i, i]);
+                    return { winner: first, cells };
+                }
+            }
+
+            // Check anti-diagonal
+            first = board[0][size - 1];
+            if (first !== null) {
+                let allSame = true;
+                for (let i = 1; i < size; i++) {
+                    if (board[i][size - 1 - i] !== first) { allSame = false; break; }
+                }
+                if (allSame) {
+                    const cells = Array.from({ length: size }, (_, i) => [i, size - 1 - i]);
+                    return { winner: first, cells };
+                }
+            }
+
+            // Check draw
+            let isFull = true;
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (board[r][c] === null) { isFull = false; break; }
+                }
+                if (!isFull) break;
+            }
+            if (isFull) {
+                return { draw: true };
+            }
+
+            return null;
+        }
+
+        // ---------- BOT AI ----------
+        function botMove() {
+            if (gameOver) return;
+            if (currentPlayer !== 'O') return;
+
+            // Check if bot can win
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (board[r][c] === null) {
+                        board[r][c] = 'O';
+                        const win = checkWin();
+                        board[r][c] = null;
+                        if (win && win.winner === 'O') {
+                            makeMove(r, c);
+                            return;
+                        }
+                    }
+                }
+            }
+
+            // Block player win
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (board[r][c] === null) {
+                        board[r][c] = 'X';
+                        const win = checkWin();
+                        board[r][c] = null;
+                        if (win && win.winner === 'X') {
+                            makeMove(r, c);
+                            return;
+                        }
+                    }
+                }
+            }
+
+            // Center (for 3x3 and odd sizes)
+            const center = Math.floor(size / 2);
+            if (board[center][center] === null && size % 2 === 1) {
+                makeMove(center, center);
+                return;
+            }
+
+            // Corners
+            const corners = [
+                [0, 0], [0, size - 1],
+                [size - 1, 0], [size - 1, size - 1]
+            ];
+            const shuffledCorners = corners.sort(() => Math.random() - 0.5);
+            for (const [r, c] of shuffledCorners) {
+                if (board[r][c] === null) {
+                    makeMove(r, c);
+                    return;
+                }
+            }
+
+            // Random move
+            const empty = [];
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (board[r][c] === null) empty.push([r, c]);
+                }
+            }
+            if (empty.length > 0) {
+                const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+                makeMove(r, c);
+            }
+        }
+
+        // ---------- CONTROLS ----------
+        function setMode(newMode) {
+            mode = newMode;
+            document.querySelectorAll('[data-mode]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === newMode);
+            });
+            resetGame();
+        }
+
+        function setSize(newSize) {
+            size = newSize;
+            document.querySelectorAll('[data-size]').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.size) === newSize);
+            });
+            resetGame();
+        }
+
+        function resetGame() {
+            initBoard();
+            // Reset scores if needed
+            // (scores persist)
+            updateScore();
+        }
+
+        function fullReset() {
+            score = { X: 0, O: 0, draw: 0 };
+            updateScore();
+            resetGame();
+        }
+
+        // ---------- EVENT LISTENERS ----------
+        document.getElementById('modeBot').addEventListener('click', () => setMode('bot'));
+        document.getElementById('modePvp').addEventListener('click', () => setMode('pvp'));
+        document.getElementById('size3').addEventListener('click', () => setSize(3));
+        document.getElementById('size5').addEventListener('click', () => setSize(5));
+        document.getElementById('size7').addEventListener('click', () => setSize(7));
+        document.getElementById('restartBtn').addEventListener('click', resetGame);
+
+        // ---------- KEYBOARD SHORTCUTS ----------
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'r' || e.key === 'R') resetGame();
+            if (e.key === '1') setSize(3);
+            if (e.key === '2') setSize(5);
+            if (e.key === '3') setSize(7);
+            if (e.key === 'b' || e.key === 'B') setMode('bot');
+            if (e.key === 'p' || e.key === 'P') setMode('pvp');
+        });
+
+        // ---------- START ----------
+        initBoard();
+        updateScore();
+
+        console.log('🎮 Хрестики-Нулики завантажено!');
+        console.log('📋 Клавіші: [1] 3×3, [2] 5×5, [3] 7×7, [B] Бот, [P] PvP, [R] Рестарт');
+    </script>
+
+</body>
+</html>

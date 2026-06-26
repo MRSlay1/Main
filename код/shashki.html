@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Шашки - I Love Logika</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a1a;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(110, 142, 251, 0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(167, 119, 227, 0.05) 0%, transparent 50%);
+        }
+
+        .container {
+            background: rgba(10, 10, 30, 0.92);
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            padding: 25px 30px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            max-width: 780px;
+            width: 100%;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 8px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        .back-button:hover {
+            background: rgba(110, 142, 251, 0.15);
+            border-color: #6e8efb;
+            transform: translateX(-4px);
+            color: #fff;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fd79a8, #6e8efb, #a777e3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        .header .subtitle {
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 0.75rem;
+            letter-spacing: 6px;
+            margin-top: 2px;
+        }
+
+        .game-wrapper {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .board-section {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+            background: #1a0f0a;
+            border: 6px solid #2a1a10;
+            padding: 6px;
+        }
+
+        .board {
+            display: grid;
+            gap: 0;
+            width: 460px;
+            aspect-ratio: 1/1;
+            position: relative;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .cell {
+            aspect-ratio: 1/1;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.12s ease;
+        }
+        .cell.light {
+            background: #f0d9b5;
+        }
+        .cell.dark {
+            background: #b58863;
+        }
+        .cell.selected {
+            background: #7b9e6b !important;
+        }
+        .cell.valid-move {
+            background: #7b9e6b !important;
+            cursor: pointer;
+        }
+        .cell.valid-move::after {
+            content: '';
+            position: absolute;
+            width: 28%;
+            height: 28%;
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 50%;
+            animation: pulse 0.8s ease infinite alternate;
+        }
+        .cell.valid-move.capture-move::after {
+            background: rgba(255, 0, 0, 0.2);
+            width: 35%;
+            height: 35%;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.4; }
+            100% { transform: scale(1.1); opacity: 0.8; }
+        }
+        .cell.last-move {
+            background: #e8c84a !important;
+        }
+        .cell .piece {
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cell .piece.white {
+            background: radial-gradient(circle at 40% 35%, #ffffff, #d4d4d4);
+            border: 3px solid #c0c0c0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.25), inset 0 -3px 8px rgba(0,0,0,0.1);
+        }
+        .cell .piece.black {
+            background: radial-gradient(circle at 40% 35%, #666666, #1a1a1a);
+            border: 3px solid #333;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.4), inset 0 -3px 8px rgba(0,0,0,0.3);
+        }
+        .cell .piece.king::after {
+            content: '👑';
+            position: absolute;
+            font-size: 40%;
+            line-height: 1;
+            text-shadow: 0 0 10px rgba(255,215,0,0.3);
+        }
+        .cell .piece.white.king::after {
+            font-size: 42%;
+        }
+        .cell .piece.black.king::after {
+            font-size: 42%;
+        }
+        .cell .piece:hover {
+            transform: scale(1.05);
+        }
+        .cell .piece.selected-piece {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+            border-color: #ffd700;
+        }
+
+        .cell .piece .glow {
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: rgba(255,215,0,0.1);
+            animation: glowPulse 1s ease infinite alternate;
+        }
+        @keyframes glowPulse {
+            0% { transform: scale(0.9); opacity: 0.3; }
+            100% { transform: scale(1.1); opacity: 0.7; }
+        }
+
+        .cell .coord {
+            position: absolute;
+            font-size: 0.5rem;
+            color: rgba(255,255,255,0.08);
+            font-weight: 700;
+            pointer-events: none;
+        }
+        .cell .coord.top-left {
+            top: 2px;
+            left: 4px;
+        }
+        .cell .coord.bottom-right {
+            bottom: 2px;
+            right: 4px;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 160px;
+        }
+
+        .info-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 14px;
+            padding: 8px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .info-panel .label {
+            font-size: 0.55rem;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .info-panel .value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 1px;
+        }
+        .info-panel .value.gold { color: #ffd700; }
+        .info-panel .value.white-color { color: #e8e8e8; }
+        .info-panel .value.black-color { color: #888; }
+        .info-panel .value.purple { color: #a777e3; }
+
+        .turn-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .turn-indicator .dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.15);
+            flex-shrink: 0;
+        }
+        .turn-indicator .dot.white { 
+            background: radial-gradient(circle at 40% 35%, #fff, #ccc);
+            border-color: #ccc;
+        }
+        .turn-indicator .dot.black { 
+            background: radial-gradient(circle at 40% 35%, #666, #1a1a1a);
+            border-color: #444;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            justify-content: center;
+        }
+        .controls button {
+            padding: 5px 12px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        .controls button:hover {
+            background: rgba(110, 142, 251, 0.15);
+            border-color: #6e8efb;
+            color: #fff;
+        }
+        .controls button.active {
+            background: rgba(110, 142, 251, 0.2);
+            border-color: #6e8efb;
+            color: #fff;
+        }
+        .controls .btn-restart {
+            background: rgba(255, 107, 107, 0.1);
+            border-color: rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+        }
+        .controls .btn-restart:hover {
+            background: rgba(255, 107, 107, 0.2);
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.4);
+            min-height: 30px;
+            background: rgba(0,0,0,0.15);
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+        .status-message.win { color: #ffd700; }
+        .status-message.info { color: #4ecdc4; }
+        .status-message.ai { color: #a777e3; }
+
+        @media (max-width: 770px) {
+            .container { padding: 14px; border-radius: 24px; }
+            .header h1 { font-size: 1.5rem; }
+            .game-wrapper { flex-direction: column; align-items: center; }
+            .board { width: 100%; max-width: 420px; }
+            .board-section { padding: 4px; }
+            .sidebar { flex-direction: row; flex-wrap: wrap; justify-content: center; min-width: auto; width: 100%; }
+            .info-panel { flex: 1; min-width: 55px; text-align: center; padding: 6px 10px; }
+            .info-panel .value { font-size: 1rem; }
+            .turn-indicator { justify-content: center; padding: 6px 12px; }
+            .turn-indicator .dot { width: 20px; height: 20px; }
+        }
+        @media (max-width: 430px) {
+            .board { max-width: 320px; }
+            .cell .piece { width: 72%; height: 72%; }
+            .cell .piece.king::after { font-size: 30%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="game.html" class="back-button">← До ігор</a>
+
+        <div class="header">
+            <h1>♟️ Шашки</h1>
+            <div class="subtitle">~ КЛАСИЧНА НАСТІЛЬНА ГРА ~</div>
+        </div>
+
+        <div class="game-wrapper">
+            <div class="board-section">
+                <div class="board" id="board"></div>
+            </div>
+
+            <div class="sidebar">
+                <div class="info-panel">
+                    <div class="label">⚪ Білі</div>
+                    <div class="value white-color" id="whiteCount">12</div>
+                </div>
+                <div class="info-panel">
+                    <div class="label">⚫ Чорні</div>
+                    <div class="value black-color" id="blackCount">12</div>
+                </div>
+                <div class="info-panel">
+                    <div class="label">🏆 Перемоги</div>
+                    <div class="value gold" id="winsDisplay">⚪ 0 : 0 ⚫</div>
+                </div>
+
+                <div class="turn-indicator" id="turnIndicator">
+                    <span style="font-size:0.75rem;color:rgba(255,255,255,0.3);">Хід:</span>
+                    <div class="dot white" id="turnDot"></div>
+                    <span id="turnText" style="font-weight:600;color:#fff;font-size:0.9rem;">Білі</span>
+                </div>
+
+                <div class="status-message" id="statusMsg">Гра розпочата. Хід білих.</div>
+
+                <div class="controls">
+                    <button class="active" data-mode="bot" id="modeBot">🤖 Проти ШІ</button>
+                    <button data-mode="pvp" id="modePvp">👥 2 гравці</button>
+                    <button class="btn-restart" id="restartBtn">🔄 Нова гра</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  ♟️  ШАШКИ  —  З багатоходовим з'їданням
+        // ============================================================
+
+        // ---------- CONSTANTS ----------
+        const SIZE = 8;
+        const EMPTY = 0;
+        const WHITE = 1;
+        const BLACK = 2;
+        const WHITE_KING = 3;
+        const BLACK_KING = 4;
+
+        // ---------- STATE ----------
+        let board = [];
+        let currentTurn = WHITE;
+        let selectedPiece = null;
+        let validMoves = [];
+        let gameOver = false;
+        let mode = 'bot';
+        let isAIThinking = false;
+        let scores = { white: 12, black: 12 };
+        let wins = { white: 0, black: 0 };
+        let lastMove = null;
+        let mustContinue = false;
+        let forcedCapturePos = null;
+        let captureSequence = []; // для відстеження послідовності з'їдання
+
+        // ---------- DOM ----------
+        const boardEl = document.getElementById('board');
+        const blackCount = document.getElementById('blackCount');
+        const whiteCount = document.getElementById('whiteCount');
+        const winsDisplay = document.getElementById('winsDisplay');
+        const turnDot = document.getElementById('turnDot');
+        const turnText = document.getElementById('turnText');
+        const statusMsg = document.getElementById('statusMsg');
+
+        // ---------- INIT ----------
+        function initBoard() {
+            board = Array.from({ length: SIZE }, () => Array(SIZE).fill(EMPTY));
+            
+            for (let r = 0; r < SIZE; r++) {
+                for (let c = 0; c < SIZE; c++) {
+                    if ((r + c) % 2 === 1) {
+                        if (r < 3) board[r][c] = BLACK;
+                        else if (r > 4) board[r][c] = WHITE;
+                    }
+                }
+            }
+
+            currentTurn = WHITE;
+            selectedPiece = null;
+            validMoves = [];
+            gameOver = false;
+            isAIThinking = false;
+            lastMove = null;
+            mustContinue = false;
+            forcedCapturePos = null;
+            captureSequence = [];
+            updateScores();
+            render();
+            updateUI();
+            updateStatus('Гра розпочата. Хід білих.', '');
+        }
+
+        // ---------- RENDER ----------
+        function render() {
+            boardEl.style.gridTemplateColumns = `repeat(${SIZE}, 1fr)`;
+            boardEl.innerHTML = '';
+
+            const letters = 'ABCDEFGH';
+            const numbers = '87654321';
+
+            for (let r = 0; r < SIZE; r++) {
+                for (let c = 0; c < SIZE; c++) {
+                    const cell = document.createElement('div');
+                    const isLight = (r + c) % 2 === 0;
+                    cell.className = `cell ${isLight ? 'light' : 'dark'}`;
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+
+                    if (isLight) {
+                        const coord1 = document.createElement('span');
+                        coord1.className = 'coord top-left';
+                        coord1.textContent = letters[c];
+                        cell.appendChild(coord1);
+                        const coord2 = document.createElement('span');
+                        coord2.className = 'coord bottom-right';
+                        coord2.textContent = numbers[r];
+                        cell.appendChild(coord2);
+                    }
+
+                    if (selectedPiece && selectedPiece.row === r && selectedPiece.col === c) {
+                        cell.classList.add('selected');
+                    }
+
+                    if (lastMove && ((lastMove.fromRow === r && lastMove.fromCol === c) || 
+                        (lastMove.toRow === r && lastMove.toCol === c))) {
+                        cell.classList.add('last-move');
+                    }
+
+                    const isValidMove = validMoves.some(m => m.row === r && m.col === c);
+                    if (isValidMove) {
+                        cell.classList.add('valid-move');
+                        const move = validMoves.find(m => m.row === r && m.col === c);
+                        if (move && move.capture) {
+                            cell.classList.add('capture-move');
+                        }
+                    }
+
+                    const piece = board[r][c];
+                    if (piece !== EMPTY) {
+                        const pieceEl = document.createElement('div');
+                        const isWhite = piece === WHITE || piece === WHITE_KING;
+                        const isKing = piece === WHITE_KING || piece === BLACK_KING;
+                        pieceEl.className = `piece ${isWhite ? 'white' : 'black'} ${isKing ? 'king' : ''}`;
+                        
+                        if (selectedPiece && selectedPiece.row === r && selectedPiece.col === c) {
+                            pieceEl.classList.add('selected-piece');
+                            const glow = document.createElement('div');
+                            glow.className = 'glow';
+                            pieceEl.appendChild(glow);
+                        }
+                        
+                        cell.appendChild(pieceEl);
+                    }
+
+                    cell.addEventListener('click', () => handleCellClick(r, c));
+                    boardEl.appendChild(cell);
+                }
+            }
+        }
+
+        // ---------- HANDLE CLICK ----------
+        function handleCellClick(row, col) {
+            if (gameOver || isAIThinking) return;
+            if (mode === 'bot' && currentTurn === BLACK) return;
+
+            const piece = board[row][col];
+
+            // Якщо є обов'язкове продовження
+            if (mustContinue && forcedCapturePos) {
+                if (row === forcedCapturePos.row && col === forcedCapturePos.col) {
+                    selectedPiece = { row, col };
+                    validMoves = getValidMoves(row, col).filter(m => m.capture);
+                    if (validMoves.length === 0) {
+                        mustContinue = false;
+                        forcedCapturePos = null;
+                        captureSequence = [];
+                        switchTurn();
+                        render();
+                        updateUI();
+                        return;
+                    }
+                    render();
+                    updateStatus(`Обов'язкове продовження! З'їжте ще одну шашку.`, 'info');
+                    return;
+                }
+                return;
+            }
+
+            // Якщо вибрано шашку
+            if (piece !== EMPTY && getColor(piece) === currentTurn) {
+                selectPiece(row, col);
+                return;
+            }
+
+            // Якщо клікнули на клітинку для ходу
+            if (selectedPiece && validMoves.some(m => m.row === row && m.col === col)) {
+                const move = validMoves.find(m => m.row === row && m.col === col);
+                if (move) {
+                    makeMove(selectedPiece.row, selectedPiece.col, row, col, move.capture);
+                    return;
+                }
+            }
+
+            if (selectedPiece) {
+                selectedPiece = null;
+                validMoves = [];
+                render();
+                updateStatus('Вибір скасовано', '');
+            }
+        }
+
+        // ---------- SELECT PIECE ----------
+        function selectPiece(row, col) {
+            const piece = board[row][col];
+            if (getColor(piece) !== currentTurn) return;
+
+            if (mustContinue && forcedCapturePos) {
+                if (row !== forcedCapturePos.row || col !== forcedCapturePos.col) {
+                    updateStatus('Ви повинні продовжити з\'їдання цією шашкою!', 'info');
+                    return;
+                }
+            }
+
+            selectedPiece = { row, col };
+            validMoves = getValidMoves(row, col);
+            
+            if (mustContinue) {
+                validMoves = validMoves.filter(m => m.capture);
+            }
+            
+            render();
+            if (validMoves.length === 0) {
+                updateStatus('Ця шашка не може ходити', '');
+            } else {
+                const captureCount = validMoves.filter(m => m.capture).length;
+                const msg = captureCount > 0 ? ` (${captureCount} з'їдань)` : '';
+                updateStatus(`Вибрано ${getColorName(currentTurn)} шашку. ${validMoves.length} ходів${msg}`, 'info');
+            }
+        }
+
+        // ---------- MAKE MOVE ----------
+        function makeMove(fromRow, fromCol, toRow, toCol, capture) {
+            const piece = board[fromRow][fromCol];
+            const isKing = piece === WHITE_KING || piece === BLACK_KING;
+
+            lastMove = { fromRow, fromCol, toRow, toCol };
+
+            board[toRow][toCol] = piece;
+            board[fromRow][fromCol] = EMPTY;
+
+            let capturedPieces = [];
+
+            if (capture) {
+                const capRow = (fromRow + toRow) / 2;
+                const capCol = (fromCol + toCol) / 2;
+                capturedPieces.push({ row: capRow, col: capCol });
+                board[capRow][capCol] = EMPTY;
+                updateScores();
+            }
+
+            // Коронація
+            let becameKing = false;
+            if (!isKing) {
+                if (piece === WHITE && toRow === 0) {
+                    board[toRow][toCol] = WHITE_KING;
+                    becameKing = true;
+                } else if (piece === BLACK && toRow === SIZE - 1) {
+                    board[toRow][toCol] = BLACK_KING;
+                    becameKing = true;
+                }
+            }
+
+            selectedPiece = null;
+            validMoves = [];
+            mustContinue = false;
+            forcedCapturePos = null;
+
+            // Якщо було з'їдання і шашка не стала дамкою - перевіряємо продовження
+            if (capture && !becameKing) {
+                const newPiece = board[toRow][toCol];
+                const additionalMoves = getValidMoves(toRow, toCol);
+                const captures = additionalMoves.filter(m => m.capture);
+                
+                if (captures.length > 0) {
+                    mustContinue = true;
+                    forcedCapturePos = { row: toRow, col: toCol };
+                    selectedPiece = { row: toRow, col: toCol };
+                    validMoves = captures;
+                    render();
+                    updateStatus(`Обов'язкове продовження! З'їжте ще одну шашку.`, 'info');
+                    return;
+                }
+            }
+
+            // Якщо було з'їдання і це була остання шашка в послідовності
+            if (capture) {
+                // Перевіряємо чи є ще можливість з'їсти іншою шашкою
+                let hasAnyCapture = false;
+                for (let r = 0; r < SIZE; r++) {
+                    for (let c = 0; c < SIZE; c++) {
+                        const p = board[r][c];
+                        if (p !== EMPTY && getColor(p) === currentTurn) {
+                            const moves = getValidMoves(r, c);
+                            if (moves.some(m => m.capture)) {
+                                hasAnyCapture = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (hasAnyCapture) break;
+                }
+
+                // Якщо є інші з'їдання - повертаємо хід тому ж гравцю
+                if (hasAnyCapture && !mustContinue) {
+                    // Але ми вже переключили б гравця, тому повертаємо
+                    // Насправді ми ще не переключили, тому просто продовжуємо
+                }
+            }
+
+            switchTurn();
+
+            if (checkWin()) {
+                gameOver = true;
+                const winner = currentTurn === WHITE ? 'Чорні' : 'Білі';
+                if (currentTurn === WHITE) wins.black++;
+                else wins.white++;
+                updateUI();
+                render();
+                updateStatus(`🏆 ${winner} перемогли! 🏆`, 'win');
+                return;
+            }
+
+            render();
+            updateUI();
+
+            if (mode === 'bot' && currentTurn === BLACK && !gameOver) {
+                isAIThinking = true;
+                updateStatus('🤖 ШІ думає...', 'ai');
+                setTimeout(() => {
+                    aiMove();
+                    isAIThinking = false;
+                }, 500 + Math.random() * 400);
+            }
+        }
+
+        // ---------- SWITCH TURN ----------
+        function switchTurn() {
+            currentTurn = currentTurn === WHITE ? BLACK : WHITE;
+            updateUI();
+        }
+
+        // ---------- GET VALID MOVES ----------
+        function getValidMoves(row, col) {
+            const piece = board[row][col];
+            if (piece === EMPTY) return [];
+
+            const color = getColor(piece);
+            const isKing = piece === WHITE_KING || piece === BLACK_KING;
+            const moves = [];
+            const directions = [];
+
+            if (color === WHITE) {
+                directions.push({ dr: -1, dc: -1 });
+                directions.push({ dr: -1, dc: 1 });
+                if (isKing) {
+                    directions.push({ dr: 1, dc: -1 });
+                    directions.push({ dr: 1, dc: 1 });
+                }
+            } else {
+                directions.push({ dr: 1, dc: -1 });
+                directions.push({ dr: 1, dc: 1 });
+                if (isKing) {
+                    directions.push({ dr: -1, dc: -1 });
+                    directions.push({ dr: -1, dc: 1 });
+                }
+            }
+
+            // Ходи зі з'їданням (включаючи багатоходові)
+            for (const d of directions) {
+                const midR = row + d.dr;
+                const midC = col + d.dc;
+                const nr = row + d.dr * 2;
+                const nc = col + d.dc * 2;
+
+                if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+                    const mid = board[midR][midC];
+                    const target = board[nr][nc];
+                    if (mid !== EMPTY && getColor(mid) !== color && target === EMPTY) {
+                        moves.push({ row: nr, col: nc, capture: true });
+                    }
+                }
+            }
+
+            const captures = moves.filter(m => m.capture);
+            if (captures.length > 0) {
+                return captures;
+            }
+
+            // Звичайні ходи (тільки вперед)
+            for (const d of directions) {
+                if (!isKing) {
+                    if (color === WHITE && d.dr !== -1) continue;
+                    if (color === BLACK && d.dr !== 1) continue;
+                }
+                const nr = row + d.dr;
+                const nc = col + d.dc;
+                if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === EMPTY) {
+                    moves.push({ row: nr, col: nc, capture: false });
+                }
+            }
+
+            return moves;
+        }
+
+        // ---------- GET COLOR ----------
+        function getColor(piece) {
+            if (piece === WHITE || piece === WHITE_KING) return WHITE;
+            if (piece === BLACK || piece === BLACK_KING) return BLACK;
+            return null;
+        }
+
+        function getColorName(color) {
+            return color === WHITE ? 'білих' : 'чорних';
+        }
+
+        // ---------- UPDATE SCORES ----------
+        function updateScores() {
+            let white = 0, black = 0;
+            for (let r = 0; r < SIZE; r++) {
+                for (let c = 0; c < SIZE; c++) {
+                    const p = board[r][c];
+                    if (p === WHITE || p === WHITE_KING) white++;
+                    if (p === BLACK || p === BLACK_KING) black++;
+                }
+            }
+            scores.white = white;
+            scores.black = black;
+        }
+
+        // ---------- CHECK WIN ----------
+        function checkWin() {
+            updateScores();
+            if (scores.white === 0) return true;
+            if (scores.black === 0) return true;
+
+            let hasMoves = false;
+            for (let r = 0; r < SIZE; r++) {
+                for (let c = 0; c < SIZE; c++) {
+                    const p = board[r][c];
+                    if (p !== EMPTY && getColor(p) === currentTurn) {
+                        const moves = getValidMoves(r, c);
+                        if (moves.length > 0) {
+                            hasMoves = true;
+                            break;
+                        }
+                    }
+                }
+                if (hasMoves) break;
+            }
+            if (!hasMoves) return true;
+
+            return false;
+        }
+
+        // ---------- UPDATE UI ----------
+        function updateUI() {
+            whiteCount.textContent = scores.white;
+            blackCount.textContent = scores.black;
+            winsDisplay.textContent = `⚪ ${wins.white} : ${wins.black} ⚫`;
+
+            turnDot.className = `dot ${currentTurn === WHITE ? 'white' : 'black'}`;
+            turnText.textContent = currentTurn === WHITE ? 'Білі' : 'Чорні';
+            turnText.style.color = currentTurn === WHITE ? '#e8e8e8' : '#999';
+        }
+
+        function updateStatus(text, type) {
+            statusMsg.textContent = text;
+            statusMsg.className = 'status-message ' + type;
+        }
+
+        // ---------- AI (з підтримкою багатоходового з'їдання) ----------
+        function aiMove() {
+            if (gameOver) return;
+            if (currentTurn !== BLACK) return;
+
+            let allMoves = [];
+            let hasCaptures = false;
+
+            for (let r = 0; r < SIZE; r++) {
+                for (let c = 0; c < SIZE; c++) {
+                    const p = board[r][c];
+                    if (p !== EMPTY && getColor(p) === BLACK) {
+                        const moves = getValidMoves(r, c);
+                        for (const m of moves) {
+                            allMoves.push({ fromRow: r, fromCol: c, ...m });
+                            if (m.capture) hasCaptures = true;
+                        }
+                    }
+                }
+            }
+
+            if (allMoves.length === 0) {
+                if (checkWin()) {
+                    gameOver = true;
+                    wins.white++;
+                    updateUI();
+                    render();
+                    updateStatus('🏆 Білі перемогли! 🏆', 'win');
+                }
+                return;
+            }
+
+            let bestMoves = hasCaptures ? allMoves.filter(m => m.capture) : allMoves;
+
+            // Шукаємо ходи, які ведуть до дамки
+            const kingMoves = bestMoves.filter(m => {
+                const piece = board[m.fromRow][m.fromCol];
+                const isKing = piece === BLACK_KING;
+                if (!isKing && m.row === SIZE - 1) return true;
+                return false;
+            });
+
+            if (kingMoves.length > 0) {
+                bestMoves = kingMoves;
+            }
+
+            // Шукаємо ходи з максимальною кількістю з'їдань (симуляція)
+            let bestCaptureCount = 0;
+            let bestCaptureMoves = [];
+
+            for (const move of bestMoves) {
+                if (!move.capture) continue;
+                
+                // Симулюємо хід і рахуємо скільки ще можна з'їсти
+                const testBoard = board.map(row => [...row]);
+                const piece = testBoard[move.fromRow][move.fromCol];
+                testBoard[move.row][move.col] = piece;
+                testBoard[move.fromRow][move.fromCol] = EMPTY;
+                
+                const capRow = (move.fromRow + move.row) / 2;
+                const capCol = (move.fromCol + move.col) / 2;
+                testBoard[capRow][capCol] = EMPTY;
+
+                // Перевіряємо чи можна з'їсти ще
+                let additionalCaptures = 0;
+                const newPiece = testBoard[move.row][move.col];
+                if (!(newPiece === BLACK_KING || newPiece === BLACK)) {
+                    // Якщо стала дамкою - не може продовжувати
+                } else {
+                    // Перевіряємо можливі з'їдання
+                    for (let dr = -1; dr <= 1; dr += 2) {
+                        for (let dc = -1; dc <= 1; dc += 2) {
+                            const midR = move.row + dr;
+                            const midC = move.col + dc;
+                            const nr = move.row + dr * 2;
+                            const nc = move.col + dc * 2;
+                            if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+                                const mid = testBoard[midR][midC];
+                                const target = testBoard[nr][nc];
+                                if (mid !== EMPTY && getColor(mid) !== BLACK && target === EMPTY) {
+                                    additionalCaptures++;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                const totalCaptures = 1 + additionalCaptures;
+                if (totalCaptures > bestCaptureCount) {
+                    bestCaptureCount = totalCaptures;
+                    bestCaptureMoves = [move];
+                } else if (totalCaptures === bestCaptureCount) {
+                    bestCaptureMoves.push(move);
+                }
+            }
+
+            if (bestCaptureMoves.length > 0) {
+                bestMoves = bestCaptureMoves;
+            }
+
+            const move = bestMoves[Math.floor(Math.random() * bestMoves.length)];
+            
+            const fromRow = move.fromRow;
+            const fromCol = move.fromCol;
+            const toRow = move.row;
+            const toCol = move.col;
+            const capture = move.capture || false;
+
+            const piece = board[fromRow][fromCol];
+            board[toRow][toCol] = piece;
+            board[fromRow][fromCol] = EMPTY;
+
+            let capturedList = [];
+            if (capture) {
+                const capRow = (fromRow + toRow) / 2;
+                const capCol = (fromCol + toCol) / 2;
+                capturedList.push({ row: capRow, col: capCol });
+                board[capRow][capCol] = EMPTY;
+            }
+
+            let becameKing = false;
+            const isKing = piece === BLACK_KING;
+            if (!isKing && toRow === SIZE - 1) {
+                board[toRow][toCol] = BLACK_KING;
+                becameKing = true;
+            }
+
+            lastMove = { fromRow, fromCol, toRow, toCol };
+            updateScores();
+
+            // Перевіряємо продовження для ШІ
+            if (capture && !becameKing) {
+                const additionalMoves = getValidMoves(toRow, toCol);
+                const captures = additionalMoves.filter(m => m.capture);
+                if (captures.length > 0) {
+                    // ШІ продовжує з'їдання автоматично
+                    setTimeout(() => {
+                        // Вибираємо випадкове продовження
+                        const nextMove = captures[Math.floor(Math.random() * captures.length)];
+                        // Робимо наступний хід
+                        const currentPiece = board[toRow][toCol];
+                        board[nextMove.row][nextMove.col] = currentPiece;
+                        board[toRow][toCol] = EMPTY;
+                        
+                        const capRow2 = (toRow + nextMove.row) / 2;
+                        const capCol2 = (toCol + nextMove.col) / 2;
+                        board[capRow2][capCol2] = EMPTY;
+                        
+                        // Перевіряємо чи стала дамкою
+                        if (!(currentPiece === BLACK_KING) && nextMove.row === SIZE - 1) {
+                            board[nextMove.row][nextMove.col] = BLACK_KING;
+                        }
+                        
+                        lastMove = { fromRow: toRow, fromCol: toCol, toRow: nextMove.row, toCol: nextMove.col };
+                        updateScores();
+                        
+                        // Перевіряємо чи є ще продовження
+                        const moreMoves = getValidMoves(nextMove.row, nextMove.col);
+                        const moreCaptures = moreMoves.filter(m => m.capture);
+                        if (moreCaptures.length > 0 && !(board[nextMove.row][nextMove.col] === BLACK_KING && moreCaptures.length > 0)) {
+                            // Якщо є ще - продовжуємо (але для простоти робимо ще один хід)
+                            setTimeout(() => {
+                                const lastMove2 = moreCaptures[Math.floor(Math.random() * moreCaptures.length)];
+                                const p = board[nextMove.row][nextMove.col];
+                                board[lastMove2.row][lastMove2.col] = p;
+                                board[nextMove.row][nextMove.col] = EMPTY;
+                                const capR = (nextMove.row + lastMove2.row) / 2;
+                                const capC = (nextMove.col + lastMove2.col) / 2;
+                                board[capR][capC] = EMPTY;
+                                if (!(p === BLACK_KING) && lastMove2.row === SIZE - 1) {
+                                    board[lastMove2.row][lastMove2.col] = BLACK_KING;
+                                }
+                                updateScores();
+                                
+                                if (checkWin()) {
+                                    gameOver = true;
+                                    wins.black++;
+                                    updateUI();
+                                    render();
+                                    updateStatus('🏆 Чорні перемогли! 🏆', 'win');
+                                    return;
+                                }
+                                switchTurn();
+                                render();
+                                updateUI();
+                                updateStatus('Хід білих', '');
+                            }, 300);
+                            render();
+                            updateUI();
+                            return;
+                        }
+                        
+                        if (checkWin()) {
+                            gameOver = true;
+                            wins.black++;
+                            updateUI();
+                            render();
+                            updateStatus('🏆 Чорні перемогли! 🏆', 'win');
+                            return;
+                        }
+                        switchTurn();
+                        render();
+                        updateUI();
+                        updateStatus('Хід білих', '');
+                    }, 400);
+                    render();
+                    updateUI();
+                    return;
+                }
+            }
+
+            if (checkWin()) {
+                gameOver = true;
+                wins.black++;
+                updateUI();
+                render();
+                updateStatus('🏆 Чорні перемогли! 🏆', 'win');
+                return;
+            }
+
+            switchTurn();
+            render();
+            updateUI();
+            updateStatus('Хід білих', '');
+        }
+
+        // ---------- CHANGE MODE ----------
+        function setMode(newMode) {
+            mode = newMode;
+            document.querySelectorAll('[data-mode]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === newMode);
+            });
+            mustContinue = false;
+            forcedCapturePos = null;
+            captureSequence = [];
+            restartGame();
+        }
+
+        // ---------- RESTART ----------
+        function restartGame() {
+            if (isAIThinking) return;
+            mustContinue = false;
+            forcedCapturePos = null;
+            captureSequence = [];
+            selectedPiece = null;
+            validMoves = [];
+            initBoard();
+            updateStatus('Гра перезапущена. Хід білих.', '');
+        }
+
+        // ---------- EVENT LISTENERS ----------
+        document.getElementById('modeBot').addEventListener('click', () => setMode('bot'));
+        document.getElementById('modePvp').addEventListener('click', () => setMode('pvp'));
+        document.getElementById('restartBtn').addEventListener('click', restartGame);
+
+        // ---------- KEYBOARD ----------
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'r' || e.key === 'R') restartGame();
+            if (e.key === '1') setMode('bot');
+            if (e.key === '2') setMode('pvp');
+            if (e.key === 'Escape') {
+                selectedPiece = null;
+                validMoves = [];
+                render();
+                updateStatus('Вибір скасовано', '');
+            }
+        });
+
+        // ---------- START ----------
+        initBoard();
+
+        console.log('♟️ Шашки завантажено! (з багатоходовим з\'їданням)');
+        console.log('🎮 Режими: бот / 2 гравці');
+        console.log('📋 Правила: можна з\'їсти кілька шашок за один хід');
+        console.log('⌨️ 1 — бот, 2 — 2 гравці, R — рестарт, ESC — скасувати вибір');
+    </script>
+
+</body>
+</html>
