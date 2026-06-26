@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Меморі - I Love Logika</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a1a;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(110, 142, 251, 0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(167, 119, 227, 0.05) 0%, transparent 50%);
+        }
+
+        .container {
+            background: rgba(10, 10, 30, 0.92);
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            padding: 25px 30px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            max-width: 750px;
+            width: 100%;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 8px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        .back-button:hover {
+            background: rgba(110, 142, 251, 0.15);
+            border-color: #6e8efb;
+            transform: translateX(-4px);
+            color: #fff;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f9ca24, #f0932b, #6e8efb, #a777e3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        .header .subtitle {
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 0.75rem;
+            letter-spacing: 6px;
+            margin-top: 2px;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .controls button {
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .controls button:hover {
+            background: rgba(110, 142, 251, 0.15);
+            border-color: #6e8efb;
+            color: #fff;
+        }
+        .controls button.active {
+            background: rgba(110, 142, 251, 0.2);
+            border-color: #6e8efb;
+            color: #fff;
+        }
+        .controls .btn-restart {
+            background: rgba(255, 107, 107, 0.1);
+            border-color: rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+        }
+        .controls .btn-restart:hover {
+            background: rgba(255, 107, 107, 0.2);
+        }
+
+        /* Info Bar */
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 18px;
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .info-bar .stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .info-bar .stat span {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #fff;
+        }
+        .info-bar .stat .gold { color: #ffd700; }
+        .info-bar .stat .cyan { color: #4ecdc4; }
+        .info-bar .stat .pink { color: #fd79a8; }
+
+        /* Board */
+        .board-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+
+        .board {
+            display: grid;
+            gap: 8px;
+            width: 100%;
+            max-width: 550px;
+            aspect-ratio: 1/1;
+            padding: 6px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .card {
+            aspect-ratio: 1/1;
+            border-radius: 12px;
+            cursor: pointer;
+            position: relative;
+            perspective: 800px;
+            transition: transform 0.15s ease;
+        }
+        .card:hover:not(.matched):not(.flipped) {
+            transform: scale(1.04);
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card.matched .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card.matched {
+            cursor: default;
+        }
+        .card.matched .card-front {
+            border-color: rgba(78, 205, 196, 0.3);
+            box-shadow: 0 0 30px rgba(78, 205, 196, 0.1);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            border: 2px solid rgba(255, 255, 255, 0.06);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .card-back {
+            background: linear-gradient(145deg, #1a1c3a, #2a2d50);
+            transform: rotateY(0deg);
+            border-color: rgba(167, 119, 227, 0.15);
+        }
+        .card-back::after {
+            content: '?';
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.1);
+            font-weight: 700;
+        }
+        .card-back:hover {
+            border-color: rgba(167, 119, 227, 0.3);
+        }
+
+        .card-front {
+            background: rgba(255, 255, 255, 0.04);
+            transform: rotateY(180deg);
+            border-color: rgba(255, 255, 255, 0.06);
+            font-size: 2.8rem;
+        }
+        .card-front img {
+            width: 70%;
+            height: 70%;
+            object-fit: contain;
+        }
+
+        /* Win overlay */
+        .win-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            gap: 10px;
+        }
+        .win-overlay.active {
+            display: flex;
+        }
+        .win-overlay .title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #ffd700;
+            text-shadow: 0 0 40px rgba(255, 215, 0, 0.2);
+        }
+        .win-overlay .sub {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.5);
+        }
+        .win-overlay .stats {
+            display: flex;
+            gap: 30px;
+            margin: 10px 0;
+        }
+        .win-overlay .stats .stat {
+            text-align: center;
+        }
+        .win-overlay .stats .stat .num {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .win-overlay .stats .stat .label {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.3);
+            text-transform: uppercase;
+        }
+        .win-overlay .stats .stat .num.gold { color: #ffd700; }
+        .win-overlay .stats .stat .num.cyan { color: #4ecdc4; }
+
+        .win-overlay .btn-play-again {
+            padding: 12px 40px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, #f9ca24, #f0932b);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 30px rgba(249, 202, 36, 0.3);
+            margin-top: 10px;
+        }
+        .win-overlay .btn-play-again:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(249, 202, 36, 0.4);
+        }
+
+        /* Theme select */
+        .theme-select {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+        .theme-select button {
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.02);
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.7rem;
+        }
+        .theme-select button:hover {
+            background: rgba(110, 142, 251, 0.1);
+            border-color: #6e8efb;
+            color: #fff;
+        }
+        .theme-select button.active {
+            background: rgba(110, 142, 251, 0.15);
+            border-color: #6e8efb;
+            color: #fff;
+        }
+
+        /* Responsive */
+        @media (max-width: 700px) {
+            .container { padding: 16px; border-radius: 24px; }
+            .header h1 { font-size: 1.6rem; }
+            .board { gap: 5px; padding: 4px; max-width: 420px; }
+            .card-front, .card-back { font-size: 1.8rem; border-radius: 8px; }
+            .card-front img { width: 60%; height: 60%; }
+            .info-bar .stat { font-size: 0.75rem; }
+            .info-bar .stat span { font-size: 0.9rem; }
+            .controls button { font-size: 0.65rem; padding: 4px 12px; }
+        }
+        @media (max-width: 420px) {
+            .board { max-width: 320px; gap: 4px; padding: 3px; }
+            .card-front, .card-back { font-size: 1.4rem; border-radius: 6px; }
+            .card-front img { width: 50%; height: 50%; }
+            .card-back::after { font-size: 1.4rem; }
+            .win-overlay .title { font-size: 1.6rem; }
+            .win-overlay .stats .stat .num { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="game.html" class="back-button">← До ігор</a>
+
+        <div class="header">
+            <h1>🃏 Меморі</h1>
+            <div class="subtitle">~ ЗНАЙДИ ВСІ ПАРИ ~</div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="active" data-size="4" id="sizeEasy">🟢 Легка 4×4</button>
+            <button data-size="6" id="sizeMedium">🟡 Середня 6×6</button>
+            <button data-size="8" id="sizeHard">🔴 Важка 8×8</button>
+            <button class="btn-restart" id="restartBtn">🔄 Нова гра</button>
+        </div>
+
+        <!-- Info Bar -->
+        <div class="info-bar">
+            <div class="stat">👀 <span class="gold" id="movesDisplay">0</span></div>
+            <div class="stat">⏱️ <span class="cyan" id="timeDisplay">00:00</span></div>
+            <div class="stat">🎯 <span class="pink" id="pairsDisplay">0/0</span></div>
+            <div class="stat">🏆 <span id="bestDisplay">—</span></div>
+        </div>
+
+        <!-- Themes -->
+        <div class="theme-select" id="themeSelect">
+            <button class="active" data-theme="animals">🐾 Тварини</button>
+            <button data-theme="food">🍕 Їжа</button>
+            <button data-theme="space">🚀 Космос</button>
+            <button data-theme="emojis">😊 Емодзі</button>
+        </div>
+
+        <!-- Board -->
+        <div class="board-wrapper">
+            <div class="board" id="board"></div>
+            <div class="win-overlay" id="winOverlay">
+                <div class="title">🎉 ВІТАЄМО!</div>
+                <div class="sub">Ви знайшли всі пари!</div>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="num gold" id="winMoves">0</div>
+                        <div class="label">Кроків</div>
+                    </div>
+                    <div class="stat">
+                        <div class="num cyan" id="winTime">00:00</div>
+                        <div class="label">Час</div>
+                    </div>
+                </div>
+                <button class="btn-play-again" id="winPlayAgain">🔄 Грати ще</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  🃏  МЕМОРІ  —  Повна версія
+        // ============================================================
+
+        // ---------- ТЕМИ ----------
+        const THEMES = {
+            animals: {
+                name: 'Тварини',
+                emojis: ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🐤', '🐣', '🐺', '🦝', '🦄', '🐴', '🦓', '🦒', '🐘', '🦏', '🐪', '🐫', '🦙', '🐑', '🐏', '🐐', '🦌', '🐕', '🐩', '🐈', '🐓', '🦃', '🕊️', '🦅', '🦆', '🦢', '🦉', '🦇', '🐺', '🐗', '🐴']
+            },
+            food: {
+                name: 'Їжа',
+                emojis: ['🍎', '🍐', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓', '🍈', '🍒', '🍑', '🍍', '🥝', '🍅', '🍆', '🥑', '🌽', '🥕', '🧅', '🥔', '🍠', '🥐', '🥖', '🥨', '🥯', '🧇', '🧀', '🍗', '🍖', '🥩', '🥓', '🍔', '🍟', '🍕', '🌭', '🥪', '🌮', '🌯', '🥙', '🧆', '🥚', '🍳', '🥘', '🍲', '🥣', '🥗', '🍿', '🧈', '🧂', '🥤']
+            },
+            space: {
+                name: 'Космос',
+                emojis: ['🚀', '🛸', '🛰️', '🌍', '🌕', '🌞', '⭐', '🌠', '🪐', '☄️', '🪴', '👽', '👾', '🪐', '🌏', '🌙', '☀️', '🌟', '💫', '🌌', '🔭', '🧑‍🚀', '🚀', '🛸', '🛰️', '🌍', '🌕']
+            },
+            emojis: {
+                name: 'Емодзі',
+                emojis: ['😊', '😂', '🤣', '😍', '🥰', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🥸', '🤩', '🥳', '🙂', '🙃', '😉', '😌', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '☹️', '😣', '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠', '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨', '😰', '😥']
+            }
+        };
+
+        // ---------- STATE ----------
+        let size = 4;
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let totalPairs = 0;
+        let moves = 0;
+        let seconds = 0;
+        let timerInterval = null;
+        let isLocked = false;
+        let currentTheme = 'animals';
+        let bestScore = null;
+
+        // ---------- DOM ----------
+        const boardEl = document.getElementById('board');
+        const movesDisplay = document.getElementById('movesDisplay');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const pairsDisplay = document.getElementById('pairsDisplay');
+        const bestDisplay = document.getElementById('bestDisplay');
+        const winOverlay = document.getElementById('winOverlay');
+        const winMoves = document.getElementById('winMoves');
+        const winTime = document.getElementById('winTime');
+        const winPlayAgain = document.getElementById('winPlayAgain');
+
+        // ---------- BEST SCORE ----------
+        function getBestKey() {
+            return `memory_best_${size}_${currentTheme}`;
+        }
+
+        function loadBest() {
+            const best = localStorage.getItem(getBestKey());
+            bestDisplay.textContent = best || '—';
+            bestScore = best ? parseInt(best) : null;
+            return bestScore;
+        }
+
+        function saveBest(moves) {
+            const current = localStorage.getItem(getBestKey());
+            if (!current || moves < parseInt(current)) {
+                localStorage.setItem(getBestKey(), moves);
+                bestScore = moves;
+                bestDisplay.textContent = moves;
+            }
+        }
+
+        // ---------- INIT ----------
+        function initGame() {
+            const total = size * size;
+            totalPairs = total / 2;
+            matchedPairs = 0;
+            moves = 0;
+            seconds = 0;
+            flippedCards = [];
+            isLocked = false;
+
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+
+            // Отримуємо емодзі
+            const themeEmojis = THEMES[currentTheme].emojis;
+            let selectedEmojis = [];
+            for (let i = 0; i < totalPairs; i++) {
+                selectedEmojis.push(themeEmojis[i % themeEmojis.length]);
+            }
+            // Перемішуємо та дублюємо
+            let cardValues = [];
+            for (let i = 0; i < selectedEmojis.length; i++) {
+                cardValues.push(selectedEmojis[i]);
+                cardValues.push(selectedEmojis[i]);
+            }
+            // Перемішуємо картки
+            for (let i = cardValues.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cardValues[i], cardValues[j]] = [cardValues[j], cardValues[i]];
+            }
+
+            cards = cardValues.map((value, index) => ({
+                id: index,
+                value: value,
+                flipped: false,
+                matched: false
+            }));
+
+            render();
+            updateUI();
+            loadBest();
+            winOverlay.classList.remove('active');
+        }
+
+        // ---------- RENDER ----------
+        function render() {
+            boardEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+            boardEl.innerHTML = '';
+
+            cards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card';
+                if (card.flipped) cardEl.classList.add('flipped');
+                if (card.matched) cardEl.classList.add('matched');
+                cardEl.dataset.index = index;
+
+                const inner = document.createElement('div');
+                inner.className = 'card-inner';
+
+                const back = document.createElement('div');
+                back.className = 'card-back';
+
+                const front = document.createElement('div');
+                front.className = 'card-front';
+                front.textContent = card.value;
+
+                inner.appendChild(back);
+                inner.appendChild(front);
+                cardEl.appendChild(inner);
+
+                cardEl.addEventListener('click', () => handleCardClick(index));
+                boardEl.appendChild(cardEl);
+            });
+        }
+
+        // ---------- HANDLE CLICK ----------
+        function handleCardClick(index) {
+            if (isLocked) return;
+            const card = cards[index];
+            if (card.flipped || card.matched) return;
+            if (flippedCards.length >= 2) return;
+
+            // Перший клік — запускаємо таймер
+            if (moves === 0 && !timerInterval) {
+                timerInterval = setInterval(() => {
+                    seconds++;
+                    updateUI();
+                }, 1000);
+            }
+
+            // Перевертаємо картку
+            card.flipped = true;
+            flippedCards.push(index);
+            render();
+
+            if (flippedCards.length === 2) {
+                moves++;
+                isLocked = true;
+                updateUI();
+
+                const idx1 = flippedCards[0];
+                const idx2 = flippedCards[1];
+                const card1 = cards[idx1];
+                const card2 = cards[idx2];
+
+                if (card1.value === card2.value) {
+                    card1.matched = true;
+                    card2.matched = true;
+                    matchedPairs++;
+                    flippedCards = [];
+                    isLocked = false;
+                    render();
+                    updateUI();
+
+                    if (matchedPairs === totalPairs) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        saveBest(moves);
+                        showWin();
+                    }
+                } else {
+                    setTimeout(() => {
+                        card1.flipped = false;
+                        card2.flipped = false;
+                        flippedCards = [];
+                        isLocked = false;
+                        render();
+                    }, 700);
+                }
+            } else {
+                isLocked = false;
+            }
+        }
+
+        // ---------- SHOW WIN ----------
+        function showWin() {
+            winMoves.textContent = moves;
+            winTime.textContent = formatTime(seconds);
+            winOverlay.classList.add('active');
+        }
+
+        // ---------- UPDATE UI ----------
+        function updateUI() {
+            movesDisplay.textContent = moves;
+            timeDisplay.textContent = formatTime(seconds);
+            pairsDisplay.textContent = `${matchedPairs}/${totalPairs}`;
+        }
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // ---------- CHANGE SIZE ----------
+        function setSize(newSize) {
+            size = newSize;
+            document.querySelectorAll('[data-size]').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.size) === newSize);
+            });
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            initGame();
+        }
+
+        // ---------- CHANGE THEME ----------
+        function setTheme(theme) {
+            currentTheme = theme;
+            document.querySelectorAll('.theme-select button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.theme === theme);
+            });
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            initGame();
+        }
+
+        // ---------- RESTART ----------
+        function restartGame() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            winOverlay.classList.remove('active');
+            initGame();
+        }
+
+        // ---------- EVENT LISTENERS ----------
+        document.getElementById('sizeEasy').addEventListener('click', () => setSize(4));
+        document.getElementById('sizeMedium').addEventListener('click', () => setSize(6));
+        document.getElementById('sizeHard').addEventListener('click', () => setSize(8));
+        document.getElementById('restartBtn').addEventListener('click', restartGame);
+        document.getElementById('winPlayAgain').addEventListener('click', restartGame);
+
+        document.querySelectorAll('.theme-select button').forEach(btn => {
+            btn.addEventListener('click', () => setTheme(btn.dataset.theme));
+        });
+
+        // ---------- KEYBOARD ----------
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'r' || e.key === 'R') {
+                restartGame();
+            }
+            if (e.key === '1') setSize(4);
+            if (e.key === '2') setSize(6);
+            if (e.key === '3') setSize(8);
+        });
+
+        // ---------- START ----------
+        initGame();
+
+        console.log('🃏 Меморі завантажено!');
+        console.log(`📊 Розмір: ${size}×${size}, Тема: ${THEMES[currentTheme].name}`);
+        console.log('⌨️ 1-3 — розмір, R — рестарт');
+    </script>
+
+</body>
+</html>

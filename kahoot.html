@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kahoot Квіз - I Love Logika</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a1a;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(110, 142, 251, 0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(167, 119, 227, 0.05) 0%, transparent 50%);
+        }
+
+        .container {
+            background: rgba(10, 10, 30, 0.92);
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            padding: 25px 30px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            max-width: 820px;
+            width: 100%;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 8px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        .back-button:hover {
+            background: rgba(110, 142, 251, 0.15);
+            border-color: #6e8efb;
+            transform: translateX(-4px);
+            color: #fff;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .header h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00b894, #00d2d3, #6e8efb, #a777e3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        .header .subtitle {
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 0.8rem;
+            letter-spacing: 6px;
+            margin-top: 2px;
+        }
+
+        /* Game area */
+        .game-area {
+            min-height: 420px;
+            position: relative;
+        }
+
+        /* Start screen */
+        .start-screen {
+            text-align: center;
+            padding: 30px 20px;
+        }
+        .start-screen .big-icon {
+            font-size: 5rem;
+            margin-bottom: 15px;
+            animation: float 2s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .start-screen h2 {
+            font-size: 1.8rem;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        .start-screen p {
+            color: rgba(255,255,255,0.4);
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+        .start-screen .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .start-screen .categories button {
+            padding: 10px 24px;
+            border-radius: 30px;
+            border: 2px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+            color: rgba(255,255,255,0.6);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .start-screen .categories button:hover {
+            background: rgba(110, 142, 251, 0.15);
+            border-color: #6e8efb;
+            color: #fff;
+            transform: scale(1.05);
+        }
+        .start-screen .categories button.active {
+            background: rgba(110, 142, 251, 0.2);
+            border-color: #6e8efb;
+            color: #fff;
+        }
+        .btn-start {
+            padding: 14px 50px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, #00b894, #00d2d3);
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 30px rgba(0, 210, 211, 0.3);
+        }
+        .btn-start:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 40px rgba(0, 210, 211, 0.4);
+        }
+
+        /* Question screen */
+        .question-screen {
+            display: none;
+        }
+        .question-screen.active {
+            display: block;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .question-header .q-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .question-header .q-info .q-num {
+            color: rgba(255,255,255,0.3);
+            font-size: 0.85rem;
+        }
+        .question-header .q-info .q-category {
+            padding: 4px 14px;
+            border-radius: 20px;
+            background: rgba(110, 142, 251, 0.15);
+            color: #6e8efb;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .question-header .score-display {
+            color: #ffd700;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* Timer */
+        .timer-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .timer-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00b894, #f9ca24, #ff6b6b);
+            border-radius: 4px;
+            transition: width 0.3s linear;
+            width: 100%;
+        }
+        .timer-bar.warning {
+            background: #ff6b6b;
+            animation: timerPulse 0.5s ease infinite alternate;
+        }
+        @keyframes timerPulse {
+            0% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        .question-text {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #fff;
+            text-align: center;
+            padding: 20px 10px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .option-btn {
+            padding: 16px 20px;
+            border-radius: 16px;
+            border: 2px solid rgba(255,255,255,0.06);
+            background: rgba(255,255,255,0.03);
+            color: rgba(255,255,255,0.8);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 1.05rem;
+            font-weight: 500;
+            text-align: center;
+            position: relative;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .option-btn:hover:not(.disabled) {
+            transform: scale(1.03);
+            border-color: rgba(110, 142, 251, 0.3);
+            background: rgba(110, 142, 251, 0.08);
+        }
+        .option-btn .letter {
+            position: absolute;
+            top: 8px;
+            left: 12px;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.15);
+            font-weight: 700;
+        }
+        .option-btn.correct {
+            background: rgba(0, 210, 211, 0.2) !important;
+            border-color: #00d2d3 !important;
+            box-shadow: 0 0 30px rgba(0, 210, 211, 0.15);
+            transform: scale(1.03);
+        }
+        .option-btn.correct::after {
+            content: '✅';
+            position: absolute;
+            right: 12px;
+            font-size: 1.2rem;
+        }
+        .option-btn.wrong {
+            background: rgba(255, 107, 107, 0.2) !important;
+            border-color: #ff6b6b !important;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.15);
+        }
+        .option-btn.wrong::after {
+            content: '❌';
+            position: absolute;
+            right: 12px;
+            font-size: 1.2rem;
+        }
+        .option-btn.disabled {
+            cursor: default;
+            opacity: 0.6;
+        }
+        .option-btn.show-correct {
+            background: rgba(0, 210, 211, 0.15) !important;
+            border-color: #00d2d3 !important;
+        }
+
+        /* Result screen */
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 30px 20px;
+        }
+        .result-screen.active {
+            display: block;
+        }
+        .result-screen .result-icon {
+            font-size: 4.5rem;
+            margin-bottom: 10px;
+        }
+        .result-screen .result-score {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #ffd700;
+            margin: 10px 0;
+        }
+        .result-screen .result-detail {
+            color: rgba(255,255,255,0.4);
+            font-size: 1rem;
+            margin-bottom: 6px;
+        }
+        .result-screen .result-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 16px 0 24px;
+        }
+        .result-screen .result-stats .stat {
+            text-align: center;
+        }
+        .result-screen .result-stats .stat .num {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .result-screen .result-stats .stat .label {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .result-screen .result-stats .stat .num.green { color: #00b894; }
+        .result-screen .result-stats .stat .num.red { color: #ff6b6b; }
+        .result-screen .result-stats .stat .num.gold { color: #ffd700; }
+
+        .btn-next {
+            padding: 12px 40px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 30px rgba(167, 119, 227, 0.3);
+        }
+        .btn-next:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(167, 119, 227, 0.4);
+        }
+
+        .btn-restart-quiz {
+            padding: 12px 40px;
+            border-radius: 50px;
+            border: 2px solid rgba(255,255,255,0.1);
+            background: transparent;
+            color: rgba(255,255,255,0.6);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 12px;
+        }
+        .btn-restart-quiz:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+
+        /* Final result */
+        .final-result {
+            display: none;
+            text-align: center;
+            padding: 30px 20px;
+        }
+        .final-result.active {
+            display: block;
+        }
+        .final-result .big-icon {
+            font-size: 5rem;
+            margin-bottom: 10px;
+        }
+        .final-result .final-score {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #ffd700;
+            margin: 10px 0;
+        }
+        .final-result .final-detail {
+            color: rgba(255,255,255,0.4);
+            font-size: 1.1rem;
+        }
+        .final-result .final-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 20px 0 30px;
+        }
+        .final-result .final-stats .stat {
+            text-align: center;
+        }
+        .final-result .final-stats .stat .num {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .final-result .final-stats .stat .label {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .final-result .final-stats .stat .num.green { color: #00b894; }
+        .final-result .final-stats .stat .num.red { color: #ff6b6b; }
+        .final-result .final-stats .stat .num.gold { color: #ffd700; }
+        .final-result .final-stats .stat .num.purple { color: #a777e3; }
+
+        .btn-play-again {
+            padding: 14px 50px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, #f9ca24, #f0932b);
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 30px rgba(249, 202, 36, 0.3);
+        }
+        .btn-play-again:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 40px rgba(249, 202, 36, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 700px) {
+            .container { padding: 16px; border-radius: 24px; }
+            .header h1 { font-size: 1.6rem; }
+            .question-text { font-size: 1.2rem; min-height: 60px; padding: 12px 8px; }
+            .options-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+            .option-btn { font-size: 0.9rem; padding: 12px 16px; min-height: 50px; }
+            .option-btn .letter { font-size: 0.6rem; top: 4px; left: 8px; }
+            .start-screen .categories button { font-size: 0.75rem; padding: 8px 16px; }
+            .result-screen .result-score { font-size: 2.5rem; }
+            .final-result .final-score { font-size: 3rem; }
+            .final-result .final-stats { gap: 20px; flex-wrap: wrap; }
+        }
+        @media (max-width: 450px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .question-header { flex-direction: column; align-items: stretch; text-align: center; }
+            .question-header .q-info { justify-content: center; }
+            .start-screen .big-icon { font-size: 3.5rem; }
+            .result-screen .result-stats { gap: 15px; flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="game.html" class="back-button">← До ігор</a>
+
+        <div class="header">
+            <h1>🧠 Kahoot Квіз</h1>
+            <div class="subtitle">~ ВІДПОВІДАЙ ШВИДКО — ОТРИМУЙ БАЛИ ~</div>
+        </div>
+
+        <div class="game-area">
+            <!-- START SCREEN -->
+            <div class="start-screen" id="startScreen">
+                <div class="big-icon">🧠</div>
+                <h2>Перевір свої знання!</h2>
+                <p>Оберіть категорію та почніть гру</p>
+                <div class="categories" id="categoriesContainer"></div>
+                <button class="btn-start" id="startBtn">🚀 Почати гру</button>
+            </div>
+
+            <!-- QUESTION SCREEN -->
+            <div class="question-screen" id="questionScreen">
+                <div class="question-header">
+                    <div class="q-info">
+                        <span class="q-num" id="qNum">Питання 1/10</span>
+                        <span class="q-category" id="qCategory">Загальні</span>
+                    </div>
+                    <div class="score-display">⭐ <span id="currentScore">0</span></div>
+                </div>
+                <div class="timer-container">
+                    <div class="timer-bar" id="timerBar"></div>
+                </div>
+                <div class="question-text" id="questionText">Завантаження...</div>
+                <div class="options-grid" id="optionsContainer"></div>
+            </div>
+
+            <!-- RESULT SCREEN -->
+            <div class="result-screen" id="resultScreen">
+                <div class="result-icon" id="resultIcon">🎉</div>
+                <div class="result-score" id="resultScore">+100</div>
+                <div class="result-detail" id="resultDetail">Правильна відповідь!</div>
+                <div class="result-stats">
+                    <div class="stat">
+                        <div class="num green" id="resultCorrect">0</div>
+                        <div class="label">✅ Правильних</div>
+                    </div>
+                    <div class="stat">
+                        <div class="num red" id="resultWrong">0</div>
+                        <div class="label">❌ Неправильних</div>
+                    </div>
+                    <div class="stat">
+                        <div class="num gold" id="resultTotal">0</div>
+                        <div class="label">⭐ Бали</div>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn-next" id="nextBtn">➡️ Наступне</button>
+                    <button class="btn-restart-quiz" id="restartQuizBtn">🔄 Заново</button>
+                </div>
+            </div>
+
+            <!-- FINAL RESULT -->
+            <div class="final-result" id="finalResult">
+                <div class="big-icon" id="finalIcon">🏆</div>
+                <div class="final-score" id="finalScore">0</div>
+                <div class="final-detail" id="finalDetail">Чудовий результат!</div>
+                <div class="final-stats">
+                    <div class="stat">
+                        <div class="num green" id="finalCorrect">0</div>
+                        <div class="label">✅ Правильних</div>
+                    </div>
+                    <div class="stat">
+                        <div class="num red" id="finalWrong">0</div>
+                        <div class="label">❌ Неправильних</div>
+                    </div>
+                    <div class="stat">
+                        <div class="num gold" id="finalTotal">0</div>
+                        <div class="label">⭐ Всього балів</div>
+                    </div>
+                    <div class="stat">
+                        <div class="num purple" id="finalAccuracy">0%</div>
+                        <div class="label">🎯 Точність</div>
+                    </div>
+                </div>
+                <button class="btn-play-again" id="playAgainBtn">🔄 Грати знову</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  🧠  KAHOOT КВІЗ  —  Повна версія
+        // ============================================================
+
+        // ---------- ПИТАННЯ ----------
+        const QUESTIONS = {
+            general: [
+                { q: 'Скільки планет у Сонячній системі?', options: ['7', '8', '9', '10'], correct: 1 },
+                { q: 'Яка найдовша річка у світі?', options: ['Амазонка', 'Ніл', 'Міссісіпі', 'Янцзи'], correct: 1 },
+                { q: 'Скільки кісток у дорослої людини?', options: ['206', '208', '210', '204'], correct: 0 },
+                { q: 'Який хімічний елемент має символ "O"?', options: ['Золото', 'Кисень', 'Срібло', 'Олово'], correct: 1 },
+                { q: 'Яка столиця Франції?', options: ['Лондон', 'Берлін', 'Париж', 'Мадрид'], correct: 2 },
+                { q: 'Скільки годин у добі?', options: ['12', '24', '36', '48'], correct: 1 },
+                { q: 'Який найбільший океан на Землі?', options: ['Атлантичний', 'Індійський', 'Тихий', 'Північний'], correct: 2 },
+                { q: 'Скільки днів у році?', options: ['355', '365', '375', '385'], correct: 1 },
+                { q: 'Який колір має смарагд?', options: ['Червоний', 'Синій', 'Зелений', 'Жовтий'], correct: 2 },
+                { q: 'Як називається найвища гора у світі?', options: ['Еверест', 'Кіліманджаро', 'Ельбрус', 'Мак-Кінлі'], correct: 0 }
+            ],
+            science: [
+                { q: 'Яка формула води?', options: ['H2O', 'CO2', 'NaCl', 'HCl'], correct: 0 },
+                { q: 'Скільки хромосом у людини?', options: ['44', '46', '48', '50'], correct: 1 },
+                { q: 'Яка планета найближча до Сонця?', options: ['Венера', 'Меркурій', 'Земля', 'Марс'], correct: 1 },
+                { q: 'Який газ ми вдихаємо?', options: ['Вуглекислий', 'Азот', 'Кисень', 'Водень'], correct: 2 },
+                { q: 'Що таке ДНК?', options: ['Вірус', 'Ген', 'Молекула', 'Клітина'], correct: 2 }
+            ],
+            history: [
+                { q: 'Коли закінчилася Друга світова війна?', options: ['1944', '1945', '1946', '1947'], correct: 1 },
+                { q: 'Хто відкрив Америку?', options: ['Васко да Гама', 'Христофор Колумб', 'Фернан Магеллан', 'Марко Поло'], correct: 1 },
+                { q: 'Де знаходиться піраміда Хеопса?', options: ['Греція', 'Італія', 'Єгипет', 'Мексика'], correct: 2 },
+                { q: 'Яка найдавніша цивілізація?', options: ['Грецька', 'Римська', 'Єгипетська', 'Шумерська'], correct: 3 },
+                { q: 'Хто написав "Гамлета"?', options: ['Чарльз Діккенс', 'Вільям Шекспір', 'Марк Твен', 'Ернест Хемінгуей'], correct: 1 }
+            ],
+            geography: [
+                { q: 'Яка столиця України?', options: ['Львів', 'Одеса', 'Київ', 'Харків'], correct: 2 },
+                { q: 'Де знаходиться пустеля Сахара?', options: ['Азія', 'Африка', 'Австралія', 'Південна Америка'], correct: 1 },
+                { q: 'Яка найменша країна у світі?', options: ['Монако', 'Ватикан', 'Сан-Марино', 'Люксембург'], correct: 1 },
+                { q: 'Яке озеро найглибше у світі?', options: ['Байкал', 'Тітікака', 'Вікторія', 'Мічиган'], correct: 0 },
+                { q: 'Скільки материків на Землі?', options: ['5', '6', '7', '8'], correct: 2 }
+            ],
+            entertainment: [
+                { q: 'Хто зіграв Залізну людину?', options: ['Кріс Еванс', 'Роберт Дауні-мол.', 'Кріс Хемсворт', 'Скарлетт Йоганссон'], correct: 1 },
+                { q: 'Яка найпопулярніша гра у світі?', options: ['Minecraft', 'Fortnite', 'GTA V', 'PUBG'], correct: 0 },
+                { q: 'Хто співає "Shape of You"?', options: ['Ед Ширан', 'Джастін Бібер', 'Шон Мендес', 'Чарлі Пут'], correct: 0 },
+                { q: 'Який фільм зібрав найбільше касових зборів?', options: ['Титанік', 'Аватар', 'Месники: Завершення', 'Зоряні війни'], correct: 2 },
+                { q: 'Хто створив Гаррі Поттера?', options: ['Джоан Роулінг', 'Сьюзен Коллінз', 'Джордж Мартін', 'Стівен Кінг'], correct: 0 }
+            ],
+            math: [
+                { q: 'Скільки буде 7 × 8?', options: ['48', '56', '64', '72'], correct: 1 },
+                { q: 'Який корінь з 144?', options: ['10', '11', '12', '13'], correct: 2 },
+                { q: 'Скільки градусів у прямому куті?', options: ['45', '90', '180', '360'], correct: 1 },
+                { q: 'Яке число є простим?', options: ['4', '6', '7', '9'], correct: 2 },
+                { q: 'Скільки буде 15% від 200?', options: ['20', '25', '30', '35'], correct: 2 }
+            ]
+        };
+
+        const CATEGORIES = {
+            general: { name: '🌍 Загальні', icon: '🌍' },
+            science: { name: '🔬 Наука', icon: '🔬' },
+            history: { name: '📜 Історія', icon: '📜' },
+            geography: { name: '🌏 Географія', icon: '🌏' },
+            entertainment: { name: '🎬 Розваги', icon: '🎬' },
+            math: { name: '📐 Математика', icon: '📐' }
+        };
+
+        // ---------- STATE ----------
+        let currentCategory = 'general';
+        let questions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let totalQuestions = 0;
+        let isAnswered = false;
+        let timer = null;
+        let timeLeft = 15;
+        let maxTime = 15;
+        let startTime = 0;
+
+        // ---------- DOM ----------
+        const startScreen = document.getElementById('startScreen');
+        const questionScreen = document.getElementById('questionScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const finalResult = document.getElementById('finalResult');
+        const categoriesContainer = document.getElementById('categoriesContainer');
+        const startBtn = document.getElementById('startBtn');
+        const qNum = document.getElementById('qNum');
+        const qCategory = document.getElementById('qCategory');
+        const qText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const timerBar = document.getElementById('timerBar');
+        const currentScore = document.getElementById('currentScore');
+        const resultIcon = document.getElementById('resultIcon');
+        const resultScore = document.getElementById('resultScore');
+        const resultDetail = document.getElementById('resultDetail');
+        const resultCorrect = document.getElementById('resultCorrect');
+        const resultWrong = document.getElementById('resultWrong');
+        const resultTotal = document.getElementById('resultTotal');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartQuizBtn = document.getElementById('restartQuizBtn');
+        const finalIcon = document.getElementById('finalIcon');
+        const finalScore = document.getElementById('finalScore');
+        const finalDetail = document.getElementById('finalDetail');
+        const finalCorrect = document.getElementById('finalCorrect');
+        const finalWrong = document.getElementById('finalWrong');
+        const finalTotal = document.getElementById('finalTotal');
+        const finalAccuracy = document.getElementById('finalAccuracy');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+
+        // ---------- INIT CATEGORIES ----------
+        function initCategories() {
+            categoriesContainer.innerHTML = '';
+            Object.keys(CATEGORIES).forEach(key => {
+                const btn = document.createElement('button');
+                btn.dataset.cat = key;
+                btn.textContent = CATEGORIES[key].name;
+                if (key === currentCategory) btn.classList.add('active');
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.categories button').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentCategory = key;
+                });
+                categoriesContainer.appendChild(btn);
+            });
+        }
+
+        // ---------- START QUIZ ----------
+        function startQuiz() {
+            questions = [...QUESTIONS[currentCategory]];
+            // Перемішуємо питання
+            for (let i = questions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [questions[i], questions[j]] = [questions[j], questions[i]];
+            }
+            // Беремо 10 питань (або менше)
+            questions = questions.slice(0, Math.min(10, questions.length));
+            totalQuestions = questions.length;
+            currentIndex = 0;
+            score = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            isAnswered = false;
+
+            startScreen.style.display = 'none';
+            questionScreen.classList.add('active');
+            resultScreen.classList.remove('active');
+            finalResult.classList.remove('active');
+
+            showQuestion();
+        }
+
+        // ---------- SHOW QUESTION ----------
+        function showQuestion() {
+            if (currentIndex >= totalQuestions) {
+                showFinalResult();
+                return;
+            }
+
+            const q = questions[currentIndex];
+            isAnswered = false;
+            qNum.textContent = `Питання ${currentIndex + 1}/${totalQuestions}`;
+            qCategory.textContent = CATEGORIES[currentCategory].name;
+            qText.textContent = q.q;
+
+            currentScore.textContent = score;
+
+            // Опції
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="letter">${letters[idx]}</span>${opt}`;
+                btn.dataset.idx = idx;
+                btn.addEventListener('click', () => handleAnswer(idx));
+                optionsContainer.appendChild(btn);
+            });
+
+            // Таймер
+            maxTime = 15;
+            timeLeft = maxTime;
+            startTime = Date.now();
+            timerBar.style.width = '100%';
+            timerBar.classList.remove('warning');
+            updateTimer();
+
+            if (timer) clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimer();
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    handleTimeout();
+                }
+            }, 1000);
+
+            questionScreen.classList.add('active');
+            resultScreen.classList.remove('active');
+        }
+
+        // ---------- UPDATE TIMER ----------
+        function updateTimer() {
+            const pct = (timeLeft / maxTime) * 100;
+            timerBar.style.width = pct + '%';
+            if (pct < 30) {
+                timerBar.classList.add('warning');
+            } else {
+                timerBar.classList.remove('warning');
+            }
+        }
+
+        // ---------- HANDLE ANSWER ----------
+        function handleAnswer(idx) {
+            if (isAnswered) return;
+            isAnswered = true;
+            clearInterval(timer);
+
+            const q = questions[currentIndex];
+            const isCorrect = idx === q.correct;
+            const timeTaken = (Date.now() - startTime) / 1000;
+            const bonus = Math.max(0, Math.floor((maxTime - timeTaken) / maxTime * 50));
+
+            // Бали: 100 за правильну + бонус за швидкість
+            let points = 0;
+            if (isCorrect) {
+                points = 100 + bonus;
+                score += points;
+                correctCount++;
+            } else {
+                wrongCount++;
+            }
+
+            // Показуємо результат
+            const btns = optionsContainer.querySelectorAll('.option-btn');
+            btns.forEach((btn, i) => {
+                btn.classList.add('disabled');
+                if (i === q.correct) {
+                    btn.classList.add('correct');
+                } else if (i === idx && !isCorrect) {
+                    btn.classList.add('wrong');
+                }
+                // Показуємо правильну відповідь якщо помилка
+                if (!isCorrect && i === q.correct) {
+                    btn.classList.add('show-correct');
+                }
+            });
+
+            // Показуємо результат
+            setTimeout(() => {
+                showResult(isCorrect, points, timeTaken);
+            }, 600);
+        }
+
+        // ---------- HANDLE TIMEOUT ----------
+        function handleTimeout() {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = questions[currentIndex];
+            wrongCount++;
+
+            const btns = optionsContainer.querySelectorAll('.option-btn');
+            btns.forEach((btn, i) => {
+                btn.classList.add('disabled');
+                if (i === q.correct) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            setTimeout(() => {
+                showResult(false, 0, maxTime);
+            }, 600);
+        }
+
+        // ---------- SHOW RESULT ----------
+        function showResult(isCorrect, points, timeTaken) {
+            questionScreen.classList.remove('active');
+            resultScreen.classList.add('active');
+
+            resultIcon.textContent = isCorrect ? '🎉' : '😅';
+            resultScore.textContent = isCorrect ? `+${points}` : '+0';
+            resultScore.style.color = isCorrect ? '#00d2d3' : '#ff6b6b';
+            resultDetail.textContent = isCorrect 
+                ? `Правильно! ⏱️ ${timeTaken.toFixed(1)}с` 
+                : `Неправильно. Правильна відповідь: ${questions[currentIndex].options[questions[currentIndex].correct]}`;
+
+            resultCorrect.textContent = correctCount;
+            resultWrong.textContent = wrongCount;
+            resultTotal.textContent = score;
+            currentScore.textContent = score;
+        }
+
+        // ---------- NEXT QUESTION ----------
+        function nextQuestion() {
+            currentIndex++;
+            resultScreen.classList.remove('active');
+            questionScreen.classList.add('active');
+            showQuestion();
+        }
+
+        // ---------- SHOW FINAL RESULT ----------
+        function showFinalResult() {
+            questionScreen.classList.remove('active');
+            resultScreen.classList.remove('active');
+            finalResult.classList.add('active');
+
+            const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+
+            let icon, detail;
+            if (accuracy >= 90) {
+                icon = '🏆';
+                detail = 'Неймовірно! Ти геній!';
+            } else if (accuracy >= 70) {
+                icon = '🌟';
+                detail = 'Чудовий результат! Ти справді розумний!';
+            } else if (accuracy >= 50) {
+                icon = '👍';
+                detail = 'Непогано! Можеш краще!';
+            } else if (accuracy >= 30) {
+                icon = '📖';
+                detail = 'Потрібно ще трохи підвчитися!';
+            } else {
+                icon = '😅';
+                detail = 'Не здавайся! Спробуй ще раз!';
+            }
+
+            finalIcon.textContent = icon;
+            finalScore.textContent = `${score} ⭐`;
+            finalDetail.textContent = detail;
+
+            finalCorrect.textContent = correctCount;
+            finalWrong.textContent = wrongCount;
+            finalTotal.textContent = score;
+            finalAccuracy.textContent = `${accuracy}%`;
+
+            // Зберігаємо рекорд
+            const bestKey = `quiz_best_${currentCategory}`;
+            const currentBest = parseInt(localStorage.getItem(bestKey)) || 0;
+            if (score > currentBest) {
+                localStorage.setItem(bestKey, score);
+                // Показуємо новий рекорд
+                if (score > 0) {
+                    finalDetail.textContent = `${detail} 🎯 НОВИЙ РЕКОРД!`;
+                }
+            }
+        }
+
+        // ---------- RESTART ----------
+        function restartQuiz() {
+            startScreen.style.display = 'block';
+            questionScreen.classList.remove('active');
+            resultScreen.classList.remove('active');
+            finalResult.classList.remove('active');
+            if (timer) clearInterval(timer);
+            score = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            currentIndex = 0;
+            currentScore.textContent = '0';
+        }
+
+        // ---------- EVENT LISTENERS ----------
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartQuizBtn.addEventListener('click', restartQuiz);
+        playAgainBtn.addEventListener('click', restartQuiz);
+
+        // ---------- KEYBOARD ----------
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
+                const idx = parseInt(e.key) - 1;
+                const btns = optionsContainer.querySelectorAll('.option-btn:not(.disabled)');
+                if (btns[idx]) btns[idx].click();
+            }
+            if (e.key === 'Enter' || e.key === ' ') {
+                if (resultScreen.classList.contains('active')) {
+                    nextBtn.click();
+                }
+            }
+            if (e.key === 'r' || e.key === 'R') {
+                restartQuiz();
+            }
+        });
+
+        // ---------- START ----------
+        initCategories();
+        console.log('🧠 Kahoot Квіз завантажено!');
+        console.log(`📊 Категорії: ${Object.keys(CATEGORIES).length}`);
+        console.log('⌨️ 1-4 — вибір відповіді, Enter — продовжити, R — рестарт');
+    </script>
+
+</body>
+</html>

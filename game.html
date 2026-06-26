@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Love Logika - Мої ігри</title>
+    <style>
+        /* ===== RESET & ROOT ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --primary: #6e8efb;
+            --secondary: #a777e3;
+            --accent: #ff6b6b;
+            --text: #ffffff;
+            --bg-dark: #0e0f1f;
+            --gold: #ffd700;
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.08);
+            --radius: 40px;
+            --radius-sm: 24px;
+            --transition: 0.3s ease;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        /* ===== АНІМОВАНИЙ ФОН ===== */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px 24px 40px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Зірки на фоні */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.3), transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(2px 2px at 50px 160px, rgba(255,255,255,0.3), transparent),
+                radial-gradient(2px 2px at 90px 40px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(2px 2px at 130px 80px, rgba(255,255,255,0.3), transparent),
+                radial-gradient(2px 2px at 160px 30px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(1px 1px at 300px 200px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(1px 1px at 400px 100px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(1px 1px at 500px 300px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(1px 1px at 600px 150px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(1px 1px at 700px 400px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(1px 1px at 800px 250px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(1px 1px at 900px 100px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(1px 1px at 1000px 350px, rgba(255,255,255,0.2), transparent);
+            background-size: 200px 200px;
+            background-repeat: repeat;
+            animation: twinkle 4s ease-in-out infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Кольорові хвилі */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: 
+                radial-gradient(ellipse at 10% 50%, rgba(110, 142, 251, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 90% 30%, rgba(167, 119, 227, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(255, 107, 107, 0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 30% 20%, rgba(78, 205, 196, 0.03) 0%, transparent 40%);
+            pointer-events: none;
+        }
+        
+        /* Плаваючі частинки */
+        .floating-particles {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .particle-dot {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(167, 119, 227, 0.15);
+            animation: floatParticle 20s linear infinite;
+        }
+        .particle-dot:nth-child(1) { width: 4px; height: 4px; left: 10%; animation-duration: 18s; animation-delay: 0s; }
+        .particle-dot:nth-child(2) { width: 6px; height: 6px; left: 25%; animation-duration: 22s; animation-delay: 2s; }
+        .particle-dot:nth-child(3) { width: 3px; height: 3px; left: 40%; animation-duration: 16s; animation-delay: 4s; }
+        .particle-dot:nth-child(4) { width: 5px; height: 5px; left: 55%; animation-duration: 24s; animation-delay: 1s; }
+        .particle-dot:nth-child(5) { width: 4px; height: 4px; left: 70%; animation-duration: 20s; animation-delay: 3s; }
+        .particle-dot:nth-child(6) { width: 7px; height: 7px; left: 85%; animation-duration: 19s; animation-delay: 5s; }
+        .particle-dot:nth-child(7) { width: 3px; height: 3px; left: 15%; animation-duration: 25s; animation-delay: 2s; }
+        .particle-dot:nth-child(8) { width: 5px; height: 5px; left: 50%; animation-duration: 17s; animation-delay: 4s; }
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 15px 0 25px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .header::after {
+            content: '✦';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(167, 119, 227, 0.2);
+            font-size: 0.8rem;
+        }
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card-bg);
+            color: var(--text);
+            padding: 10px 26px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all var(--transition);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            font-size: 0.95rem;
+        }
+        .back-button:hover {
+            background: rgba(110, 142, 251, 0.15);
+            border-color: var(--primary);
+            transform: translateX(-4px);
+            box-shadow: 0 0 30px rgba(110, 142, 251, 0.1);
+        }
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .title-group h1 {
+            font-size: 2.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a777e3, #6e8efb, #ff6b9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+            transition: transform var(--transition);
+        }
+        .title-group h1:hover {
+            transform: scale(1.03);
+        }
+        .badge {
+            background: rgba(167, 119, 227, 0.15);
+            padding: 5px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(167, 119, 227, 0.2);
+            color: #c8b0f0;
+            font-weight: 500;
+        }
+
+        /* ===== PATH SECTION ===== */
+        .path-section {
+            background: rgba(255, 255, 255, 0.015);
+            border-radius: var(--radius);
+            padding: 30px 30px 40px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .path-section::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            right: -80px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(110, 142, 251, 0.04), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .path-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+            position: relative;
+            z-index: 2;
+        }
+        .path-header h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .path-header h2 span {
+            background: linear-gradient(to right, #fff, #b8a0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .path-stats {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 22px 8px 26px;
+            border-radius: 60px;
+            border: 1px solid #2e3150;
+        }
+        .path-stats .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        .path-stats .stat-item .num {
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .path-stats .divider {
+            opacity: 0.2;
+        }
+
+        /* ===== PATH CHAIN ===== */
+        .path-chain {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            position: relative;
+            z-index: 2;
+            padding: 10px 0;
+        }
+        .path-step {
+            display: flex;
+            align-items: stretch;
+            gap: 20px;
+            position: relative;
+            cursor: pointer;
+            transition: all var(--transition);
+            padding: 6px 0;
+        }
+        .path-step:hover {
+            transform: translateX(8px);
+        }
+
+        /* Step marker */
+        .step-marker {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+            position: relative;
+        }
+        .step-number {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            background: #1a1c3a;
+            border: 2px solid #2e3150;
+            color: #6a6d9a;
+            transition: all 0.4s ease;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+        .step-line {
+            width: 2px;
+            flex: 1;
+            min-height: 30px;
+            background: linear-gradient(to bottom, #2e3150, transparent);
+            margin: 4px 0;
+        }
+        .path-step:last-child .step-line {
+            display: none;
+        }
+
+        /* Step content */
+        .step-content {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            padding: 16px 24px 16px 20px;
+            border: 1px solid var(--border);
+            transition: all 0.4s ease;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            backdrop-filter: blur(4px);
+            position: relative;
+            overflow: hidden;
+            min-height: 96px;
+        }
+        .step-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.02), transparent);
+            pointer-events: none;
+        }
+        .path-step:hover .step-content {
+            border-color: rgba(167, 119, 227, 0.3);
+            background: rgba(255, 255, 255, 0.07);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .step-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #0a0b1a;
+            border: 1px solid #2e3150;
+            transition: 0.4s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        .step-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+        .path-step:hover .step-icon img {
+            transform: scale(1.08);
+        }
+
+        .step-info {
+            flex: 1;
+            min-width: 0;
+            position: relative;
+            z-index: 2;
+        }
+        .step-info .name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #f0eeff;
+            margin-bottom: 2px;
+        }
+        .step-info .desc {
+            font-size: 0.85rem;
+            opacity: 0.6;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .step-status {
+            font-size: 0.7rem;
+            padding: 4px 16px;
+            border-radius: 40px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            background: rgba(167, 119, 227, 0.12);
+            color: #b8a0f0;
+            border: 1px solid rgba(167, 119, 227, 0.15);
+            transition: 0.3s;
+            position: relative;
+            z-index: 2;
+        }
+        .path-step:hover .step-status {
+            background: rgba(167, 119, 227, 0.25);
+            box-shadow: 0 0 20px rgba(167, 119, 227, 0.1);
+        }
+        .step-status.active {
+            background: rgba(110, 142, 251, 0.2);
+            color: #8ab4ff;
+            border-color: rgba(110, 142, 251, 0.3);
+        }
+        .step-status.completed {
+            background: rgba(255, 215, 0, 0.12);
+            color: var(--gold);
+            border-color: rgba(255, 215, 0, 0.2);
+        }
+        .step-status.locked {
+            background: rgba(255, 255, 255, 0.03);
+            color: #4a4d6a;
+            border-color: #2a2d50;
+        }
+
+        .step-arrow {
+            color: #3a3d60;
+            font-size: 1.2rem;
+            transition: 0.3s;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+        .path-step:hover .step-arrow {
+            color: var(--secondary);
+            transform: translateX(4px);
+        }
+
+        /* ===== МІНІ-ГРИ ПО ЦЕНТРУ ===== */
+        .mini-game-container {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 160px;
+            height: 70px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 5;
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.04);
+            backdrop-filter: blur(2px);
+        }
+        .path-step:hover .mini-game-container {
+            opacity: 1;
+        }
+        .mini-game-container canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* ===== COLOR STYLES ===== */
+        .step-content.style-stickman { border-left: 4px solid #ff6b6b; }
+        .step-content.style-stickman .step-number { border-color: #ff6b6b; color: #ff6b6b; }
+        .step-content.style-stickman .step-status { background: rgba(255, 107, 107, 0.12); color: #ff6b6b; border-color: rgba(255, 107, 107, 0.2); }
+
+        .step-content.style-tictac { border-left: 4px solid #4ecdc4; }
+        .step-content.style-tictac .step-number { border-color: #4ecdc4; color: #4ecdc4; }
+        .step-content.style-tictac .step-status { background: rgba(78, 205, 196, 0.12); color: #4ecdc4; border-color: rgba(78, 205, 196, 0.2); }
+
+        .step-content.style-snake { border-left: 4px solid #45b7d1; }
+        .step-content.style-snake .step-number { border-color: #45b7d1; color: #45b7d1; }
+        .step-content.style-snake .step-status { background: rgba(69, 183, 209, 0.12); color: #45b7d1; border-color: rgba(69, 183, 209, 0.2); }
+
+        .step-content.style-tetris { border-left: 4px solid #f9ca24; }
+        .step-content.style-tetris .step-number { border-color: #f9ca24; color: #f9ca24; }
+        .step-content.style-tetris .step-status { background: rgba(249, 202, 36, 0.12); color: #f9ca24; border-color: rgba(249, 202, 36, 0.2); }
+
+        .step-content.style-arkanoid { border-left: 4px solid #ff6b6b; }
+        .step-content.style-arkanoid .step-number { border-color: #ff6b6b; color: #ff6b6b; }
+        .step-content.style-arkanoid .step-status { background: rgba(255, 107, 107, 0.12); color: #ff6b6b; border-color: rgba(255, 107, 107, 0.2); }
+
+        .step-content.style-puzzle { border-left: 4px solid #a29bfe; }
+        .step-content.style-puzzle .step-number { border-color: #a29bfe; color: #a29bfe; }
+        .step-content.style-puzzle .step-status { background: rgba(162, 155, 254, 0.12); color: #a29bfe; border-color: rgba(162, 155, 254, 0.2); }
+
+        .step-content.style-checkers { border-left: 4px solid #fd79a8; }
+        .step-content.style-checkers .step-number { border-color: #fd79a8; color: #fd79a8; }
+        .step-content.style-checkers .step-status { background: rgba(253, 121, 168, 0.12); color: #fd79a8; border-color: rgba(253, 121, 168, 0.2); }
+
+        .step-content.style-kahoot { border-left: 4px solid #00b894; }
+        .step-content.style-kahoot .step-number { border-color: #00b894; color: #00b894; }
+        .step-content.style-kahoot .step-status { background: rgba(0, 184, 148, 0.12); color: #00b894; border-color: rgba(0, 184, 148, 0.2); }
+
+        .step-content.style-memory { border-left: 4px solid #f9ca24; }
+        .step-content.style-memory .step-number { border-color: #f9ca24; color: #f9ca24; }
+        .step-content.style-memory .step-status { background: rgba(249, 202, 36, 0.12); color: #f9ca24; border-color: rgba(249, 202, 36, 0.2); }
+
+        .step-content.style-minesweeper { border-left: 4px solid #ff6b6b; }
+        .step-content.style-minesweeper .step-number { border-color: #ff6b6b; color: #ff6b6b; }
+        .step-content.style-minesweeper .step-status { background: rgba(255, 107, 107, 0.12); color: #ff6b6b; border-color: rgba(255, 107, 107, 0.2); }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 8, 20, 0.9);
+            backdrop-filter: blur(14px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.35s ease;
+        }
+        .modal.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-box {
+            background: linear-gradient(145deg, #181a2e, #14162b);
+            max-width: 850px;
+            width: 100%;
+            border-radius: var(--radius);
+            padding: 35px 32px 32px;
+            border: 1px solid #3a3d60;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
+            position: relative;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+        .modal-box::-webkit-scrollbar {
+            width: 4px;
+        }
+        .modal-box::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 10px;
+        }
+        .modal-close {
+            position: sticky;
+            top: 0;
+            float: right;
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            color: #fff;
+            font-size: 2rem;
+            width: 48px;
+            height: 48px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            margin-bottom: 10px;
+            z-index: 5;
+        }
+        .modal-close:hover {
+            background: rgba(255, 80, 80, 0.2);
+            color: #ff7a7a;
+            transform: rotate(90deg);
+        }
+        .modal-title {
+            font-size: 2.4rem;
+            font-weight: 700;
+            margin: 0 0 6px;
+            background: linear-gradient(135deg, #fff, #b8a0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .modal-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 22px 0 20px;
+        }
+        .modal-gallery .thumb {
+            border-radius: 18px;
+            overflow: hidden;
+            aspect-ratio: 16/10;
+            background: #0a0b1a;
+            border: 1px solid #2e3150;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-gallery .thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: 0.5s;
+        }
+        .modal-gallery .thumb:hover {
+            border-color: var(--secondary);
+            transform: scale(1.03);
+        }
+        .modal-gallery .thumb:hover img {
+            transform: scale(1.08);
+        }
+        .modal-desc {
+            line-height: 1.7;
+            opacity: 0.85;
+            font-size: 1rem;
+            margin: 10px 0 18px;
+            color: #e0ddf5;
+        }
+        .modal-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 16px 0 28px;
+        }
+        .modal-features .feat {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px 16px;
+            border-radius: 14px;
+            border-left: 3px solid var(--secondary);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #d5d0f0;
+        }
+        .modal-features .feat::before {
+            content: "✦";
+            color: var(--secondary);
+            font-size: 1rem;
+        }
+        .modal-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            padding: 14px 40px;
+            border-radius: 60px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 6px 25px rgba(167, 119, 227, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .modal-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(167, 119, 227, 0.4);
+        }
+        .modal-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ===== FULLSCREEN OVERLAY ===== */
+        .fullscreen-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.93);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            cursor: zoom-out;
+        }
+        .fullscreen-overlay.active {
+            display: flex;
+        }
+        .fullscreen-overlay img {
+            max-width: 92%;
+            max-height: 92%;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            border: 1px solid #3a3d60;
+        }
+
+        /* ===== LOADING OVERLAY ===== */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #0b0c1a;
+            z-index: 3000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+        }
+        .loading-overlay.active {
+            display: flex;
+        }
+        .loader-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #2a2d50;
+            border-top-color: var(--secondary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .loader-text {
+            font-size: 1.3rem;
+            opacity: 0.7;
+        }
+        .loader-bar {
+            width: 220px;
+            height: 4px;
+            background: #1e2140;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .loader-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            animation: loadProgress 2.8s infinite ease;
+        }
+        @keyframes loadProgress {
+            0% { width: 0%; }
+            50% { width: 75%; }
+            100% { width: 0%; }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .title-group h1 {
+                font-size: 2rem;
+            }
+            .path-step {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+                padding: 8px 0;
+            }
+            .step-marker {
+                flex-direction: row;
+                min-width: auto;
+                width: 100%;
+                gap: 12px;
+            }
+            .step-line {
+                width: auto;
+                height: 2px;
+                flex: 1;
+                min-height: auto;
+                min-width: 20px;
+                margin: 0 4px;
+            }
+            .path-step:last-child .step-line {
+                display: none;
+            }
+            .step-number {
+                width: 36px;
+                height: 36px;
+                font-size: 0.85rem;
+            }
+            .step-content {
+                padding: 14px 16px;
+                flex-wrap: wrap;
+                gap: 12px;
+                width: 100%;
+                min-height: 70px;
+            }
+            .step-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+            .step-info .desc {
+                -webkit-line-clamp: 2;
+            }
+            .step-status {
+                font-size: 0.65rem;
+                padding: 3px 12px;
+            }
+            .step-arrow {
+                display: none;
+            }
+            .modal-gallery {
+                grid-template-columns: 1fr 1fr;
+            }
+            .modal-features {
+                grid-template-columns: 1fr;
+            }
+            .path-stats {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .path-section {
+                padding: 20px 16px 30px;
+            }
+            .mini-game-container {
+                display: none !important;
+            }
+        }
+        @media (max-width: 480px) {
+            body {
+                padding: 12px 12px 30px;
+            }
+            .step-content {
+                padding: 12px 14px;
+                gap: 10px;
+            }
+            .step-icon {
+                width: 42px;
+                height: 42px;
+                border-radius: 12px;
+                font-size: 1.2rem;
+            }
+            .step-info .name {
+                font-size: 0.95rem;
+            }
+            .modal-box {
+                padding: 20px 16px 24px;
+            }
+            .modal-title {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Плаваючі частинки -->
+    <div class="floating-particles">
+        <div class="particle-dot"></div>
+        <div class="particle-dot"></div>
+        <div class="particle-dot"></div>
+        <div class="particle-dot"></div>
+        <div class="particle-dot"></div>
+        <div class="particle-dot"></div>
+        <div class="particle-dot"></div>
+        <div class="particle-dot"></div>
+    </div>
+
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="header">
+            <a href="index.html" class="back-button">← На головну</a>
+            <div class="title-group">
+                <h1 onclick="window.location.href='index.html'">Мої ігри</h1>
+                <span class="badge" id="gameCountBadge">10 рівнів</span>
+            </div>
+        </div>
+
+        <!-- PATH SECTION -->
+        <section class="path-section">
+            <div class="path-header">
+                <h2>🗺️ <span>Шлях до вершини</span></h2>
+                <div class="path-stats">
+                    <div class="stat-item">
+                        <span>🏆</span>
+                        <span class="num" id="completedCount">0</span>
+                        <span>/ <span id="totalGamesCount">0</span></span>
+                    </div>
+                    <span class="divider">|</span>
+                    <div class="stat-item">
+                        <span>⭐</span>
+                        <span>Рівень <span id="currentLevel">1</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="path-chain" id="pathChain">
+                <!-- Injected by JS -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal" id="gameModal">
+        <div class="modal-box">
+            <button class="modal-close" id="modalClose">✕</button>
+            <h2 class="modal-title" id="modalTitle">Назва гри</h2>
+            <div class="modal-gallery" id="modalGallery"></div>
+            <p class="modal-desc" id="modalDesc">Опис гри.</p>
+            <div class="modal-features" id="modalFeatures"></div>
+            <button class="modal-btn" id="modalActionBtn">🎮 Опробувати</button>
+        </div>
+    </div>
+
+    <!-- FULLSCREEN -->
+    <div class="fullscreen-overlay" id="fullscreenOverlay">
+        <img id="fullscreenImg" src="" alt="Збільшене зображення">
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">Завантаження гри...</div>
+        <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  🎨  ГЕНЕРАЦІЯ ПРЕВ'Ю КАРТИНОК ЧЕРЕЗ CANVAS
+        // ============================================================
+
+        // Кольори для кожної гри
+        const GAME_COLORS = {
+            stickman: { bg1: '#ff6b6b', bg2: '#c0392b', icon: '🕹️' },
+            tictac: { bg1: '#4ecdc4', bg2: '#1a8a7a', icon: '❌' },
+            snake: { bg1: '#45b7d1', bg2: '#2d7d91', icon: '🐍' },
+            tetris: { bg1: '#f9ca24', bg2: '#d4a017', icon: '🧩' },
+            arkanoid: { bg1: '#ff6b6b', bg2: '#c0392b', icon: '🏓' },
+            puzzle: { bg1: '#a29bfe', bg2: '#6c5ce7', icon: '🧩' },
+            checkers: { bg1: '#fd79a8', bg2: '#c44569', icon: '⬛' },
+            kahoot: { bg1: '#00b894', bg2: '#00856a', icon: '🧠' },
+            memory: { bg1: '#f9ca24', bg2: '#d4a017', icon: '🃏' },
+            minesweeper: { bg1: '#ff6b6b', bg2: '#c0392b', icon: '💣' }
+        };
+
+        /**
+         * Генерує красиву прев'ю картинку для гри
+         * @param {string} gameId - унікальний ID гри
+         * @param {string} title - назва гри
+         * @param {number} size - розмір картинки (за замовчуванням 200px)
+         * @returns {string} - Data URL картинки у форматі PNG
+         */
+        function generateGamePreview(gameId, title, size = 200) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            // Отримуємо кольори для гри
+            const colors = GAME_COLORS[gameId] || GAME_COLORS.stickman;
+            
+            // --- 1. Градієнтний фон ---
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, colors.bg1);
+            grad.addColorStop(1, colors.bg2);
+            ctx.fillStyle = grad;
+            ctx.shadowColor = 'rgba(0,0,0,0.3)';
+            ctx.shadowBlur = 20;
+            
+            // Малюємо закруглений прямокутник
+            const radius = size * 0.1;
+            ctx.beginPath();
+            ctx.moveTo(radius, 0);
+            ctx.lineTo(size - radius, 0);
+            ctx.quadraticCurveTo(size, 0, size, radius);
+            ctx.lineTo(size, size - radius);
+            ctx.quadraticCurveTo(size, size, size - radius, size);
+            ctx.lineTo(radius, size);
+            ctx.quadraticCurveTo(0, size, 0, size - radius);
+            ctx.lineTo(0, radius);
+            ctx.quadraticCurveTo(0, 0, radius, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            // --- 2. Декоративні кола (ефект глибини) ---
+            ctx.globalAlpha = 0.08;
+            ctx.fillStyle = '#ffffff';
+            
+            // Велике коло
+            ctx.beginPath();
+            ctx.arc(size * 0.85, size * 0.15, size * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Маленьке коло
+            ctx.beginPath();
+            ctx.arc(size * 0.15, size * 0.85, size * 0.25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            
+            // --- 3. Декоративна рамка ---
+            ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(radius + 2, 2);
+            ctx.lineTo(size - radius - 2, 2);
+            ctx.quadraticCurveTo(size - 2, 2, size - 2, radius + 2);
+            ctx.lineTo(size - 2, size - radius - 2);
+            ctx.quadraticCurveTo(size - 2, size - 2, size - radius - 2, size - 2);
+            ctx.lineTo(radius + 2, size - 2);
+            ctx.quadraticCurveTo(2, size - 2, 2, size - radius - 2);
+            ctx.lineTo(2, radius + 2);
+            ctx.quadraticCurveTo(2, 2, radius + 2, 2);
+            ctx.closePath();
+            ctx.stroke();
+            
+            // --- 4. Іконка гри (велика) ---
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = `${size * 0.35}px Arial`;
+            ctx.shadowColor = 'rgba(0,0,0,0.2)';
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(colors.icon, size / 2, size * 0.48);
+            ctx.shadowBlur = 0;
+            
+            // --- 5. Назва гри ---
+            ctx.fillStyle = 'rgba(255,255,255,0.92)';
+            ctx.font = `bold ${size * 0.1}px Arial, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.shadowColor = 'rgba(0,0,0,0.2)';
+            ctx.shadowBlur = 5;
+            ctx.fillText(title, size / 2, size - size * 0.1);
+            ctx.shadowBlur = 0;
+            
+            // --- 6. Маленька декоративна лінія під назвою ---
+            const lineWidth = size * 0.15;
+            const lineY = size - size * 0.06;
+            ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(size / 2 - lineWidth / 2, lineY);
+            ctx.lineTo(size / 2 + lineWidth / 2, lineY);
+            ctx.stroke();
+            
+            // --- 7. Блиск (ефект скла) ---
+            ctx.globalAlpha = 0.06;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(size * 0.7, 0);
+            ctx.lineTo(0, size * 0.7);
+            ctx.closePath();
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            
+            return canvas.toDataURL('image/png');
+        }
+
+        // ============================================================
+        //  🎮  КОНФІГУРАЦІЯ ІГОР
+        // ============================================================
+
+        const GAMES = [{
+            id: 'stickman',
+            title: 'Стікмен',
+            icon: '🕹️',
+            styleClass: 'style-stickman',
+            // preview генерується автоматично
+            images: ['menu.png', 'game1.png', 'game2.png', 'game3.png'],
+            desc: 'Захоплива платформерна гра з математичними завданнями. Керуйте персонажем-паличкою, долайте перешкоди та розв\'язуйте рівняння, щоб дістатися виходу. 10 рівнів складності, рухомі платформи та анімований герой.',
+            features: ['10 рівнів складності', 'Математичні завдання', 'Рухомі платформи', 'Анімований персонаж'],
+            shortDesc: 'Платформер із математикою',
+            link: 'stickman-game.html',
+            status: 'active',
+            miniGame: 'stickman'
+        }, {
+            id: 'tictac',
+            title: 'Хрестики-Нулики',
+            icon: '❌⭕',
+            styleClass: 'style-tictac',
+            images: ['k.1.png', 'k.2.png', 'k.3.png', 'k.4.png'],
+            desc: 'Класична гра проти комп\'ютера або друга. Три рівні складності ШІ, статистика перемог, плавна анімація ходів. Ідеально для тренування логіки.',
+            features: ['3 рівні складності AI', 'Гра проти друга', 'Статистика ігор', 'Анімації ходів'],
+            shortDesc: 'Класична логічна гра',
+            link: 'tictac.html',
+            status: 'completed',
+            miniGame: 'tictac'
+        }, {
+            id: 'snake',
+            title: 'Змійка',
+            icon: '🐍',
+            styleClass: 'style-snake',
+            images: ['s.1.png', 's.2.png', 's.3.png', 's.4.png'],
+            desc: 'Сучасна версія класичної Змійки. Збирайте їжу, уникайте зіткнень, отримуйте бонуси. 5 рівнів складності, таблиця рекордів та кілька тем оформлення.',
+            features: ['5 рівнів складності', 'Спеціальні бонуси', 'Таблиця рекордів', 'Кілька тем оформлення'],
+            shortDesc: 'Класична аркада',
+            link: 'snake.html',
+            status: 'completed',
+            miniGame: 'snake'
+        }, {
+            id: 'tetris',
+            title: 'Тетріс',
+            icon: '🧩',
+            styleClass: 'style-tetris',
+            images: ['tetris1.png', 'tetris2.png', 'tetris3.png', 'tetris4.png'],
+            desc: 'Легендарний Тетріс із новою візуальною стилістикою. Обертайте фігури, заповнюйте ряди та змагайтеся за найвищий рахунок. Система рівнів і швидкості.',
+            features: ['Класичний геймплей', 'Прогресивна швидкість', 'Рахунок і рівні', 'Мінімалістичний дизайн'],
+            shortDesc: 'Легендарна головоломка',
+            link: 'tetris.html',
+            status: 'locked',
+            miniGame: 'tetris'
+        }, {
+            id: 'arkanoid',
+            title: 'Арканоїд',
+            icon: '🏓',
+            styleClass: 'style-arkanoid',
+            images: ['ark1.png', 'ark2.png', 'ark3.png', 'ark4.png'],
+            desc: 'Сучасний Арканоїд із 30 рівнями, 12 видами бонусів і битвами з босами. Керуйте платформою, відбивайте м\'яч і знищуйте блоки. Збереження прогресу.',
+            features: ['30 унікальних рівнів', '12 видів бонусів', '5 рівнів босів', 'Система збереження'],
+            shortDesc: 'Аркада з бонусами',
+            link: 'arkanoid.html',
+            status: 'locked',
+            miniGame: 'arkanoid'
+        }, {
+            id: 'puzzle',
+            title: 'Гра-Пазл',
+            icon: '🧩',
+            styleClass: 'style-puzzle',
+            images: ['puzzle.png', 'puzzle1.png', 'puzzle2.png', 'puzzle3.png'],
+            desc: 'Збирайте яскраві зображення з частинок. Три рівні складності, 7 унікальних картинок, функція підказки та заспокійлива музика. Розвивайте просторове мислення.',
+            features: ['3 рівні складності', '7 унікальних зображень', 'Функція підказки', 'Приємна музика'],
+            shortDesc: 'Збери картинку',
+            link: 'pazzle.html',
+            status: 'locked',
+            miniGame: 'puzzle'
+        }, {
+            id: 'checkers',
+            title: 'Шашки',
+            icon: '⬛⬜',
+            styleClass: 'style-checkers',
+            images: ['checkers1.png', 'checkers2.png', 'checkers3.png', 'checkers4.png'],
+            desc: 'Класичні шашки з інтелектуальним ШІ. Грайте проти комп\'ютера або з другом. Чітка логіка, анімація ходів і підрахунок очок.',
+            features: ['Гра з ШІ', 'Режим 2 гравці', 'Підрахунок очок', 'Чистий інтерфейс'],
+            shortDesc: 'Стратегічна настільна',
+            link: 'shashki.html',
+            status: 'locked',
+            miniGame: 'checkers'
+        }, {
+            id: 'kahoot',
+            title: 'Kahoot Quiz',
+            icon: '🧠',
+            styleClass: 'style-kahoot',
+            images: ['q1.png', 'q2.png', 'q3.png', 'q4.png'],
+            desc: 'Інтерактивна вікторина у стилі Kahoot. 4 теми питань, таймер, система балів і рейтинг. Грайте самостійно або з друзями, перевіряйте знання з азартом.',
+            features: ['4 теми питань', 'Таймер та бали', 'Система рейтингів', 'Анімації та звуки'],
+            shortDesc: 'Вікторина з друзями',
+            link: 'kahoot.html',
+            status: 'locked',
+            miniGame: 'kahoot'
+        }, {
+            id: 'memory',
+            title: 'Меморі',
+            icon: '🃏',
+            styleClass: 'style-memory',
+            images: ['memory1.png', 'memory2.png', 'memory3.png', 'memory4.png'],
+            desc: 'Класична гра на пам\'ять. Шукайте пари однакових карток! Три рівні складності, 4 теми оформлення, рекорди та таймер. Розвивайте увагу та пам\'ять граючи.',
+            features: ['3 рівні складності', '4 теми оформлення', 'Таймер та рекорди', 'Анімація карток'],
+            shortDesc: 'Гра на пам\'ять',
+            link: 'memory.html',
+            status: 'locked',
+            miniGame: 'memory'
+        }, {
+            id: 'minesweeper',
+            title: 'Сапер',
+            icon: '💣',
+            styleClass: 'style-minesweeper',
+            images: ['minesweeper1.png', 'minesweeper2.png', 'minesweeper3.png', 'minesweeper4.png'],
+            desc: 'Класичний Сапер з трьома рівнями складності. Відкривайте клітинки, шукайте міни та ставте прапорці. Розвивайте логіку та увагу!',
+            features: ['3 рівні складності', 'Прапорці (ПКМ)', 'Таймер та рекорди', 'Автоматичне відкриття'],
+            shortDesc: 'Знайди всі міни',
+            link: 'mine.html',
+            status: 'locked',
+            miniGame: 'minesweeper'
+        }];
+
+        // ============================================================
+        //  МІНІ-ГРИ
+        // ============================================================
+
+        const MINI_GAMES = {
+            // ... (всі міні-гри з попередньої версії)
+            // Для економії місця я скоротив, але ви можете додати всі
+            stickman: function(canvas) {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                let x = 20, y = 35, vy = 0;
+                let frame = 0;
+                
+                function draw() {
+                    ctx.clearRect(0, 0, w, h);
+                    
+                    const platforms = [
+                        {x: 5, y: 55, w: 35},
+                        {x: 50, y: 45, w: 30},
+                        {x: 90, y: 35, w: 25},
+                        {x: 130, y: 50, w: 30}
+                    ];
+                    
+                    for (let p of platforms) {
+                        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                        ctx.fillRect(p.x, p.y, p.w, 3);
+                    }
+                    
+                    vy += 0.4;
+                    y += vy;
+                    
+                    let onGround = false;
+                    for (let p of platforms) {
+                        if (x + 10 > p.x && x < p.x + p.w && y + 14 > p.y && y + 14 < p.y + 8 && vy > 0) {
+                            y = p.y - 14;
+                            vy = 0;
+                            onGround = true;
+                        }
+                    }
+                    
+                    if (x < 0) x = 0;
+                    if (x > w - 20) x = w - 20;
+                    if (y > h) { y = 35; vy = 0; }
+                    
+                    if (onGround && Math.random() < 0.015) {
+                        vy = -5.5;
+                    }
+                    
+                    x += Math.sin(frame * 0.03) * 1.2;
+                    frame++;
+                    
+                    ctx.strokeStyle = '#ff6b6b';
+                    ctx.lineWidth = 2.5;
+                    ctx.lineCap = 'round';
+                    
+                    const legSwing = Math.sin(frame * 0.12) * 3;
+                    ctx.beginPath();
+                    ctx.moveTo(x + 10, y + 10);
+                    ctx.lineTo(x + 6 + legSwing, y + 16);
+                    ctx.moveTo(x + 10, y + 10);
+                    ctx.lineTo(x + 14 - legSwing, y + 16);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(x + 10, y + 2);
+                    ctx.lineTo(x + 10, y + 10);
+                    ctx.stroke();
+                    const armSwing = Math.sin(frame * 0.1) * 2;
+                    ctx.beginPath();
+                    ctx.moveTo(x + 10, y + 4);
+                    ctx.lineTo(x + 5 + armSwing, y + 8);
+                    ctx.moveTo(x + 10, y + 4);
+                    ctx.lineTo(x + 15 - armSwing, y + 8);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(x + 10, y, 4.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.fillStyle = '#ff6b6b';
+                    ctx.fillRect(x + 7, y - 1, 2, 2);
+                    ctx.fillRect(x + 11, y - 1, 2, 2);
+                    
+                    ctx.fillStyle = 'rgba(255,255,255,0.15)';
+                    ctx.font = '7px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Стікмен', w/2, h - 4);
+                    
+                    requestAnimationFrame(draw);
+                }
+                draw();
+                return () => {};
+            },
+            tictac: function(canvas) {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                let board = Array(9).fill(null);
+                let turn = 'X';
+                let gameOver = false;
+                let frame = 0;
+                
+                function draw() {
+                    ctx.clearRect(0, 0, w, h);
+                    frame++;
+                    
+                    const size = 28;
+                    const ox = (w - size * 3) / 2;
+                    const oy = (h - size * 3) / 2 + 2;
+                    
+                    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                    ctx.lineWidth = 1;
+                    for (let i = 0; i < 4; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(ox + i * size, oy);
+                        ctx.lineTo(ox + i * size, oy + size * 3);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(ox, oy + i * size);
+                        ctx.lineTo(ox + size * 3, oy + i * size);
+                        ctx.stroke();
+                    }
+                    
+                    ctx.font = 'bold 16px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    for (let i = 0; i < 9; i++) {
+                        const r = Math.floor(i / 3);
+                        const c = i % 3;
+                        if (board[i]) {
+                            ctx.fillStyle = board[i] === 'X' ? '#4ecdc4' : '#ff6b6b';
+                            ctx.fillText(board[i], ox + c * size + size/2, oy + r * size + size/2);
+                        }
+                    }
+                    
+                    if (!gameOver && turn === 'O' && frame % 30 === 0) {
+                        const empty = board.map((v, i) => v === null ? i : null).filter(v => v !== null);
+                        if (empty.length > 0) {
+                            const idx = empty[Math.floor(Math.random() * empty.length)];
+                            board[idx] = 'O';
+                            turn = 'X';
+                            if (checkWin('O')) gameOver = true;
+                            else if (board.every(v => v !== null)) gameOver = true;
+                        }
+                    }
+                    
+                    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+                    ctx.font = '6px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Натисни на клітинку', w/2, h - 3);
+                }
+                
+                function checkWin(player) {
+                    const wins = [
+                        [0,1,2],[3,4,5],[6,7,8],
+                        [0,3,6],[1,4,7],[2,5,8],
+                        [0,4,8],[2,4,6]
+                    ];
+                    return wins.some(w => w.every(i => board[i] === player));
+                }
+                
+                canvas.addEventListener('click', (e) => {
+                    if (gameOver || turn === 'O') return;
+                    const rect = canvas.getBoundingClientRect();
+                    const scaleX = canvas.width / rect.width;
+                    const scaleY = canvas.height / rect.height;
+                    const mx = (e.clientX - rect.left) * scaleX;
+                    const my = (e.clientY - rect.top) * scaleY;
+                    const size = 28;
+                    const ox = (w - size * 3) / 2;
+                    const oy = (h - size * 3) / 2 + 2;
+                    const c = Math.floor((mx - ox) / size);
+                    const r = Math.floor((my - oy) / size);
+                    const idx = r * 3 + c;
+                    if (idx >= 0 && idx < 9 && board[idx] === null && !gameOver) {
+                        board[idx] = 'X';
+                        if (checkWin('X')) gameOver = true;
+                        else if (board.every(v => v !== null)) gameOver = true;
+                        else turn = 'O';
+                    }
+                });
+                
+                draw();
+                return () => {};
+            },
+            snake: function(canvas) {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                const size = 6;
+                let snake = [{x: 30, y: 35}];
+                let dir = {x: size, y: 0};
+                let food = {x: 60, y: 35};
+                let frame = 0;
+                
+                function draw() {
+                    ctx.clearRect(0, 0, w, h);
+                    frame++;
+                    
+                    ctx.fillStyle = '#ff6b6b';
+                    ctx.shadowColor = '#ff6b6b';
+                    ctx.shadowBlur = 8;
+                    ctx.beginPath();
+                    ctx.arc(food.x + size/2, food.y + size/2, size/2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    
+                    for (let i = 0; i < snake.length; i++) {
+                        const seg = snake[i];
+                        const alpha = 0.3 + 0.7 * (i / snake.length);
+                        ctx.fillStyle = i === 0 ? '#4ecdc4' : `rgba(78, 205, 196, ${alpha})`;
+                        ctx.shadowColor = '#4ecdc4';
+                        ctx.shadowBlur = i === 0 ? 10 : 3;
+                        ctx.fillRect(seg.x, seg.y, size, size);
+                        ctx.shadowBlur = 0;
+                    }
+                    
+                    if (frame % 8 === 0) {
+                        const head = {...snake[0]};
+                        head.x += dir.x;
+                        head.y += dir.y;
+                        if (head.x < 0 || head.x >= w || head.y < 0 || head.y >= h) {
+                            snake = [{x: 30, y: 35}];
+                            dir = {x: size, y: 0};
+                            food = {x: 60, y: 35};
+                        } else {
+                            if (head.x === food.x && head.y === food.y) {
+                                snake.unshift(head);
+                                food = {
+                                    x: Math.floor(Math.random() * (w/size - 2)) * size + size,
+                                    y: Math.floor(Math.random() * (h/size - 2)) * size + size
+                                };
+                            } else {
+                                snake.pop();
+                                snake.unshift(head);
+                            }
+                        }
+                    }
+                    
+                    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+                    ctx.font = '6px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🐍', w/2, h - 3);
+                    
+                    requestAnimationFrame(draw);
+                }
+                
+                canvas.addEventListener('click', () => {
+                    if (dir.x === 0) { dir.x = size; dir.y = 0; }
+                    else { dir.x = 0; dir.y = size; }
+                });
+                
+                draw();
+                return () => {};
+            },
+            tetris: function(canvas) {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                const cols = 5, rows = 8;
+                const cs = w / cols;
+                let board = Array.from({length: rows}, () => Array(cols).fill(0));
+                const pieces = [
+                    [[1,1,1,1]],
+                    [[1,1],[1,1]],
+                    [[0,1,0],[1,1,1]],
+                    [[0,1,1],[1,1,0]]
+                ];
+                let piece = pieces[Math.floor(Math.random() * pieces.length)];
+                let px = Math.floor((cols - piece[0].length) / 2);
+                let py = 0;
+                let frame = 0;
+                const colors = ['#4ecdc4', '#ff6b6b', '#f9ca24', '#6e8efb'];
+                
+                function draw() {
+                    ctx.clearRect(0, 0, w, h);
+                    frame++;
+                    
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            if (board[r][c]) {
+                                ctx.fillStyle = colors[(board[r][c] - 1) % colors.length];
+                                ctx.fillRect(c * cs, r * cs, cs, cs);
+                            }
+                            ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+                            ctx.lineWidth = 0.5;
+                            ctx.strokeRect(c * cs, r * cs, cs, cs);
+                        }
+                    }
+                    
+                    for (let r = 0; r < piece.length; r++) {
+                        for (let c = 0; c < piece[r].length; c++) {
+                            if (piece[r][c]) {
+                                ctx.fillStyle = '#a777e3';
+                                ctx.fillRect((px + c) * cs, (py + r) * cs, cs, cs);
+                                ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                                ctx.strokeRect((px + c) * cs, (py + r) * cs, cs, cs);
+                            }
+                        }
+                    }
+                    
+                    if (frame % 25 === 0) {
+                        py++;
+                        if (py + piece.length > rows) {
+                            for (let r = 0; r < piece.length; r++) {
+                                for (let c = 0; c < piece[r].length; c++) {
+                                    if (piece[r][c]) {
+                                        board[py + r - 1][px + c] = Math.floor(Math.random() * 4) + 1;
+                                    }
+                                }
+                            }
+                            for (let r = rows - 1; r >= 0; r--) {
+                                if (board[r].every(v => v !== 0)) {
+                                    board.splice(r, 1);
+                                    board.unshift(Array(cols).fill(0));
+                                }
+                            }
+                            piece = pieces[Math.floor(Math.random() * pieces.length)];
+                            px = Math.floor((cols - piece[0].length) / 2);
+                            py = 0;
+                        }
+                    }
+                    
+                    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                    ctx.font = '6px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🧩', w/2, h - 3);
+                    
+                    requestAnimationFrame(draw);
+                }
+                draw();
+                return () => {};
+            },
+            arkanoid: function(canvas) {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                let paddle = {x: 50, y: 62, w: 30, h: 4};
+                let ball = {x: 60, y: 55, dx: 1.8, dy: -1.8, r: 3};
+                let bricks = [];
+                for (let r = 0; r < 2; r++) {
+                    for (let c = 0; c < 6; c++) {
+                        bricks.push({x: c * 22 + 10, y: r * 10 + 8, w: 18, h: 6, alive: true});
+                    }
+                }
+                let frame = 0;
+                
+                function draw() {
+                    ctx.clearRect(0, 0, w, h);
+                    frame++;
+                    
+                    for (let b of bricks) {
+                        if (b.alive) {
+                            ctx.fillStyle = `hsl(${(b.x * 3 + b.y * 5) % 360}, 70%, 60%)`;
+                            ctx.fillRect(b.x, b.y, b.w, b.h);
+                        }
+                    }
+                    
+                    ctx.fillStyle = '#6e8efb';
+                    ctx.shadowColor = '#6e8efb';
+                    ctx.shadowBlur = 8;
+                    ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+                    ctx.shadowBlur = 0;
+                    
+                    ctx.fillStyle = '#fff';
+                    ctx.shadowColor = '#fff';
+                    ctx.shadowBlur = 8;
+                    ctx.beginPath();
+                    ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    
+                    ball.x += ball.dx;
+                    ball.y += ball.dy;
+                    if (ball.x < 0 || ball.x > w) ball.dx *= -1;
+                    if (ball.y < 0) ball.dy *= -1;
+                    
+                    if (ball.dy > 0 && ball.y + ball.r > paddle.y && ball.y + ball.r < paddle.y + paddle.h + 6 &&
+                        ball.x > paddle.x - ball.r && ball.x < paddle.x + paddle.w + ball.r) {
+                        ball.dy *= -1;
+                        ball.dx += (ball.x - (paddle.x + paddle.w/2)) * 0.15;
+                    }
+                    
+                    for (let b of bricks) {
+                        if (b.alive && ball.x > b.x && ball.x < b.x + b.w &&
+                            ball.y > b.y && ball.y < b.y + b.h) {
+                            b.alive = false;
+                            ball.dy *= -1;
+                        }
+                    }
+                    
+                    paddle.x += Math.sin(frame * 0.04) * 1.8;
+                    paddle.x = Math.max(0, Math.min(w - paddle.w, paddle.x));
+                    
+                    if (ball.y > h) {
+                        ball.x = 60;
+                        ball.y = 55;
+                        ball.dx = 1.8;
+                        ball.dy = -1.8;
+                    }
+                    
+                    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                    ctx.font = '6px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🏓', w/2, h - 3);
+                    
+                    requestAnimationFrame(draw);
+                }
+                draw();
+                return () => {};
+            },
+            puzzle: function(canvas) {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                const size = 3;
+                const cs = 22;
+                let tiles = [];
+                for (let i = 0; i < size * size; i++) tiles.push(i);
+                let empty = size * size - 1;
+                
+                function shuffle() {
+                    for (let i = tiles.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+                    }
+                    empty = tiles.indexOf(size * size - 1);
+                }
+                shuffle();
+                
+                function draw() {
+                    ctx.clearRect(0, 0, w, h);
+                    
+                    const ox = (w - cs * size) / 2;
+                    const oy = (h - cs * size) / 2 + 2;
+                    
+                    for (let i = 0; i < tiles.length; i++) {
+                        const r = Math.floor(i / size);
+                        const c = i % size;
+                        if (tiles[i] !== size * size - 1) {
+                            const val = tiles[i];
+                            ctx.fillStyle = `hsl(${val * 40 + 200}, 70%, 60%)`;
+                            ctx.fillRect(ox + c * cs, oy + r * cs, cs - 1, cs - 1);
+                            ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                            ctx.font = '8px Arial';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(val + 1, ox + c * cs + cs/2, oy + r * cs + cs/2);
+                        }
+                    }
+                    
+                    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                    ctx.font = '6px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🧩 Клікни на частинку', w/2, h - 3);
+                    
+                    requestAnimationFrame(draw);
+                }
+                draw();
+                
+                canvas.addEventListener('click', (e) => {
+                    const rect = canvas.getBoundingClientRect();
+                    const scaleX = canvas.width / rect.width;
+                    const scaleY = canvas.height / rect.height;
+                    const mx = (e.clientX - rect.left) * scaleX;
+                    const my = (e.clientY - rect.top) * scaleY;
+                    const ox = (w - cs * size) / 2;
+                    const oy = (h - cs * size) / 2 + 2;
+                    const c = Math.floor((mx - ox) / cs);
+                    const r = Math.floor((my - oy) / cs);
+                    const idx = r * size + c;
+                    const emptyR = Math.floor(empty / size);
+                    const emptyC = empty % size;
+                    if (Math.abs(r - emptyR) + Math.abs(c - emptyC) === 1) {
+                        [tiles[idx], tiles[empty]] = [tiles[empty], tiles[idx]];
+                        empty = idx;
+                    }
+                });
+                
+                return () => {};
+            },
+            checkers: function(canvas) {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                const size = 6;
+                const cs = 16;
+                const ox = (w - cs * size) / 2;
+                const oy = (h - cs * size) / 2 + 2;
+                let frame = 0;
+                
+                function draw() {
+                    ctx.clearRect(0, 0, w, h);
+                    frame++;
+                    
+                    for (let r = 0; r < size; r++) {
+                        for (let c = 0; c < size; c++) {
+                            const isDark = (r + c) % 2 === 1;
+                            ctx.fillStyle = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)';
+                            ctx.fillRect(ox + c * cs, oy + r * cs, cs, cs);
+                            
+                            if (isDark && ((r < 2 && (r+c)%2===1) || (r > 3 && (r+c)%2===1))) {
+                                const isWhite = r > 3;
+                                const pulse = 1 + Math.sin(frame * 0.05 + r + c) * 0.05;
+                                ctx.fillStyle = isWhite ? 
+                                    `rgba(255,255,255,${0.4 * pulse})` : 
+                                    `rgba(0,0,0,${0.5 * pulse})`;
+                                ctx.beginPath();
+                                ctx.arc(ox + c * cs + cs/2, oy + r * cs + cs/2, cs/2 - 2, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                        }
+                    }
+                    
+                    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                    ctx.font = '6px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('♟️', w/2, h - 3);
+                    
+                    requestAnimationFrame(draw);
+                }
+                draw();
+                return () => {};
+            },
+            kahoot: function(canvas) {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                const colors = ['#4ecdc4', '#ff6b6b', '#f9ca24', '#6e8efb'];
+                const letters = ['A', 'B', 'C', 'D'];
+                let angle = 0;
+                
+                function draw() {
+                    ctx.clearRect(0, 0, w, h);
+                    
+                    const cx = w/2, cy = h/2 - 2;
+                    const radius = 22;
+                    
+                    for (let i = 0; i < 4; i++) {
+                        const a = angle + i * Math.PI/2;
+                        const x = cx + Math.cos(a) * radius;
+                        const y = cy + Math.sin(a) * radius;
+                        
+                        ctx.fillStyle = colors[i];
+                        ctx.shadowColor = colors[i];
+                        ctx.shadowBlur = 12;
+                        ctx.beginPath();
+                        ctx.arc(x, y, 12, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                        
+                        ctx.fillStyle = '#fff';
+                        ctx.font = 'bold 9px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(letters[i], x, y + 0.5);
+                    }
+                    
+                    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('?', cx, cy + 0.5);
+                    
+                    angle += 0.025;
+                    
+                    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                    ctx.font = '6px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🧠', w/2, h - 3);
+                    
+                    requestAnimationFrame(draw);
+                }
+                draw();
+                return () => {};
+            },
+            memory: function(canvas) {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                const emojis = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊'];
+                let cards = [];
+                let flipped = [];
+                let frame = 0;
+                
+                let values = [];
+                for (let i = 0; i < 4; i++) {
+                    values.push(emojis[i % emojis.length]);
+                    values.push(emojis[i % emojis.length]);
+                }
+                for (let i = values.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [values[i], values[j]] = [values[j], values[i]];
+                }
+                cards = values.map((v, i) => ({ value: v, flipped: false, matched: false, id: i }));
+                
+                function draw() {
+                    ctx.clearRect(0, 0, w, h);
+                    frame++;
+                    
+                    const cols = 4, rows = 2;
+                    const size = 30;
+                    const ox = (w - cols * size) / 2;
+                    const oy = (h - rows * size) / 2 + 2;
+                    
+                    for (let i = 0; i < cards.length; i++) {
+                        const r = Math.floor(i / cols);
+                        const c = i % cols;
+                        const x = ox + c * size;
+                        const y = oy + r * size;
+                        
+                        if (cards[i].matched) {
+                            ctx.fillStyle = 'rgba(78,205,196,0.15)';
+                            ctx.fillRect(x, y, size - 2, size - 2);
+                            ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                            ctx.font = '14px Arial';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(cards[i].value, x + size/2, y + size/2);
+                        } else if (cards[i].flipped) {
+                            ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                            ctx.fillRect(x, y, size - 2, size - 2);
+                            ctx.fillStyle = '#fff';
+                            ctx.font = '14px Arial';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(cards[i].value, x + size/2, y + size/2);
+                        } else {
+                            ctx.fillStyle = 'rgba(167,119,227,0.15)';
+                            ctx.fillRect(x, y, size - 2, size - 2);
+                            ctx.fillStyle = 'rgba(255,255,255,0.1)';
+                            ctx.font = '12px Arial';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('?', x + size/2, y + size/2);
+                        }
+                    }
+                    
+                    if (frame % 60 === 0 && flipped.length === 0) {
+                        const available = cards.map((c, i) => c.matched ? null : i).filter(i => i !== null);
+                        if (available.length >= 2) {
+                            const idx1 = available[Math.floor(Math.random() * available.length)];
+                            let idx2;
+                            do {
+                                idx2 = available[Math.floor(Math.random() * available.length)];
+                            } while (idx2 === idx1);
+                            cards[idx1].flipped = true;
+                            cards[idx2].flipped = true;
+                            flipped = [idx1, idx2];
+                            
+                            setTimeout(() => {
+                                if (cards[idx1].value === cards[idx2].value) {
+                                    cards[idx1].matched = true;
+                                    cards[idx2].matched = true;
+                                } else {
+                                    cards[idx1].flipped = false;
+                                    cards[idx2].flipped = false;
+                                }
+                                flipped = [];
+                            }, 800);
+                        }
+                    }
+                    
+                    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+                    ctx.font = '6px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🃏 Меморі', w/2, h - 3);
+                    
+                    requestAnimationFrame(draw);
+                }
+                draw();
+                return () => {};
+            },
+            minesweeper: function(canvas) {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                const size = 5;
+                const cellSize = 12;
+                const ox = (w - cellSize * size) / 2;
+                const oy = (h - cellSize * size) / 2 + 2;
+                let revealed = [];
+                let mines = [];
+                let frame = 0;
+                
+                for (let r = 0; r < size; r++) {
+                    revealed[r] = [];
+                    mines[r] = [];
+                    for (let c = 0; c < size; c++) {
+                        revealed[r][c] = false;
+                        mines[r][c] = Math.random() < 0.15;
+                    }
+                }
+                
+                setTimeout(() => {
+                    for (let r = 0; r < size; r++) {
+                        for (let c = 0; c < size; c++) {
+                            if (!mines[r][c] && Math.random() < 0.2) {
+                                revealed[r][c] = true;
+                            }
+                        }
+                    }
+                }, 500);
+                
+                function draw() {
+                    ctx.clearRect(0, 0, w, h);
+                    frame++;
+                    
+                    for (let r = 0; r < size; r++) {
+                        for (let c = 0; c < size; c++) {
+                            const x = ox + c * cellSize;
+                            const y = oy + r * cellSize;
+                            
+                            if (revealed[r][c]) {
+                                ctx.fillStyle = 'rgba(255,255,255,0.04)';
+                                ctx.fillRect(x, y, cellSize - 1, cellSize - 1);
+                                if (mines[r][c]) {
+                                    ctx.fillStyle = '#ff6b6b';
+                                    ctx.font = '8px Arial';
+                                    ctx.textAlign = 'center';
+                                    ctx.textBaseline = 'middle';
+                                    ctx.fillText('💣', x + cellSize/2, y + cellSize/2);
+                                } else {
+                                    let count = 0;
+                                    for (let dr = -1; dr <= 1; dr++) {
+                                        for (let dc = -1; dc <= 1; dc++) {
+                                            const nr = r + dr;
+                                            const nc = c + dc;
+                                            if (nr >= 0 && nr < size && nc >= 0 && nc < size && mines[nr][nc]) {
+                                                count++;
+                                            }
+                                        }
+                                    }
+                                    if (count > 0) {
+                                        ctx.fillStyle = '#4ecdc4';
+                                        ctx.font = '7px Arial';
+                                        ctx.textAlign = 'center';
+                                        ctx.textBaseline = 'middle';
+                                        ctx.fillText(count, x + cellSize/2, y + cellSize/2);
+                                    }
+                                }
+                            } else {
+                                ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                                ctx.fillRect(x, y, cellSize - 1, cellSize - 1);
+                                ctx.fillStyle = 'rgba(255,255,255,0.05)';
+                                ctx.font = '6px Arial';
+                                ctx.textAlign = 'center';
+                                ctx.textBaseline = 'middle';
+                                ctx.fillText('?', x + cellSize/2, y + cellSize/2);
+                            }
+                        }
+                    }
+                    
+                    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+                    ctx.font = '6px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('💣 Сапер', w/2, h - 3);
+                    
+                    requestAnimationFrame(draw);
+                }
+                draw();
+                return () => {};
+            }
+        };
+
+        // ============================================================
+        //  🚀  РЕНДЕРИНГ З ВИКОРИСТАННЯМ ГЕНЕРОВАНИХ ПРЕВ'Ю
+        // ============================================================
+
+        const chain = document.getElementById('pathChain');
+        const completedCountEl = document.getElementById('completedCount');
+        const totalGamesCountEl = document.getElementById('totalGamesCount');
+        const currentLevelEl = document.getElementById('currentLevel');
+        const gameCountBadge = document.getElementById('gameCountBadge');
+
+        gameCountBadge.textContent = `${GAMES.length} рівнів`;
+        totalGamesCountEl.textContent = GAMES.length;
+
+        const completedCount = GAMES.filter(g => g.status === 'completed').length;
+        completedCountEl.textContent = completedCount;
+
+        const activeIndex = GAMES.findIndex(g => g.status === 'active');
+        currentLevelEl.textContent = activeIndex !== -1 ? (activeIndex + 1) : 1;
+
+        // Генеруємо всі прев'ю заздалегідь (кешуємо)
+        const previewCache = {};
+        GAMES.forEach(game => {
+            previewCache[game.id] = generateGamePreview(game.id, game.title);
+        });
+
+        GAMES.forEach((game, index) => {
+            const step = document.createElement('div');
+            step.className = 'path-step';
+            step.dataset.id = game.id;
+
+            const marker = document.createElement('div');
+            marker.className = 'step-marker';
+
+            const number = document.createElement('div');
+            number.className = 'step-number';
+            number.textContent = index + 1;
+
+            const line = document.createElement('div');
+            line.className = 'step-line';
+
+            marker.appendChild(number);
+            marker.appendChild(line);
+
+            const content = document.createElement('div');
+            content.className = `step-content ${game.styleClass}`;
+
+            // Icon — використовуємо згенеровану прев'ю
+            const icon = document.createElement('div');
+            icon.className = 'step-icon';
+            
+            // Використовуємо згенеровану картинку
+            const previewData = previewCache[game.id];
+            if (previewData) {
+                const img = document.createElement('img');
+                img.src = previewData;
+                img.alt = game.title;
+                img.loading = 'lazy';
+                img.onerror = () => {
+                    icon.innerHTML = game.icon || '🎮';
+                };
+                icon.appendChild(img);
+            } else {
+                icon.textContent = game.icon || '🎮';
+            }
+
+            const info = document.createElement('div');
+            info.className = 'step-info';
+
+            const name = document.createElement('div');
+            name.className = 'name';
+            name.textContent = game.title;
+
+            const desc = document.createElement('div');
+            desc.className = 'desc';
+            desc.textContent = game.shortDesc || '';
+
+            info.appendChild(name);
+            info.appendChild(desc);
+
+            const status = document.createElement('div');
+            status.className = 'step-status';
+            switch (game.status) {
+                case 'active':
+                    status.textContent = '▶ Активна';
+                    status.classList.add('active');
+                    break;
+                case 'completed':
+                    status.textContent = '✅ Пройдено';
+                    status.classList.add('completed');
+                    break;
+                default:
+                    status.textContent = '🔒';
+                    status.classList.add('locked');
+            }
+
+            const arrow = document.createElement('div');
+            arrow.className = 'step-arrow';
+            arrow.textContent = '→';
+
+            // Mini-game
+            const miniContainer = document.createElement('div');
+            miniContainer.className = 'mini-game-container';
+            const miniCanvas = document.createElement('canvas');
+            miniCanvas.width = 160;
+            miniCanvas.height = 70;
+            miniContainer.appendChild(miniCanvas);
+
+            let miniGameRunning = false;
+            let stopMiniGame = null;
+
+            step.addEventListener('mouseenter', () => {
+                if (game.miniGame && MINI_GAMES[game.miniGame]) {
+                    miniContainer.style.opacity = '1';
+                    if (!miniGameRunning) {
+                        miniGameRunning = true;
+                        stopMiniGame = MINI_GAMES[game.miniGame](miniCanvas);
+                    }
+                }
+            });
+
+            step.addEventListener('mouseleave', () => {
+                miniContainer.style.opacity = '0';
+                if (miniGameRunning && stopMiniGame) {
+                    stopMiniGame();
+                    miniGameRunning = false;
+                    stopMiniGame = null;
+                    const ctx = miniCanvas.getContext('2d');
+                    ctx.clearRect(0, 0, miniCanvas.width, miniCanvas.height);
+                }
+            });
+
+            content.appendChild(icon);
+            content.appendChild(info);
+            content.appendChild(status);
+            content.appendChild(arrow);
+            content.appendChild(miniContainer);
+
+            step.appendChild(marker);
+            step.appendChild(content);
+
+            step.addEventListener('click', () => openModal(game.id));
+
+            chain.appendChild(step);
+        });
+
+        // ============================================================
+        //  МОДАЛЬНЕ ВІКНО (без змін)
+        // ============================================================
+
+        const modal = document.getElementById('gameModal');
+        const modalClose = document.getElementById('modalClose');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalGallery = document.getElementById('modalGallery');
+        const modalDesc = document.getElementById('modalDesc');
+        const modalFeatures = document.getElementById('modalFeatures');
+        const modalActionBtn = document.getElementById('modalActionBtn');
+        const fullscreenOverlay = document.getElementById('fullscreenOverlay');
+        const fullscreenImg = document.getElementById('fullscreenImg');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+
+        function openModal(gameId) {
+            const game = GAMES.find(g => g.id === gameId);
+            if (!game) return;
+
+            modalTitle.textContent = game.title;
+
+            modalGallery.innerHTML = '';
+            if (game.images && game.images.length > 0) {
+                game.images.forEach(src => {
+                    const thumb = document.createElement('div');
+                    thumb.className = 'thumb';
+                    const img = document.createElement('img');
+                    img.src = src;
+                    img.alt = game.title;
+                    img.loading = 'lazy';
+                    img.onerror = () => {
+                        thumb.innerHTML = game.icon || '🎮';
+                        thumb.style.fontSize = '3rem';
+                    };
+                    thumb.appendChild(img);
+                    thumb.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openFullscreen(src);
+                    });
+                    modalGallery.appendChild(thumb);
+                });
+            } else {
+                const placeholder = document.createElement('div');
+                placeholder.className = 'thumb';
+                placeholder.style.fontSize = '3rem';
+                placeholder.textContent = game.icon || '🎮';
+                modalGallery.appendChild(placeholder);
+            }
+
+            modalDesc.textContent = game.desc;
+
+            modalFeatures.innerHTML = '';
+            if (game.features && game.features.length > 0) {
+                game.features.forEach(f => {
+                    const div = document.createElement('div');
+                    div.className = 'feat';
+                    div.textContent = f;
+                    modalFeatures.appendChild(div);
+                });
+            } else {
+                const div = document.createElement('div');
+                div.className = 'feat';
+                div.textContent = '🎯 Цікава гра!';
+                modalFeatures.appendChild(div);
+            }
+
+            modalActionBtn.onclick = () => {
+                closeModal();
+                if (game.link && game.link !== '#') {
+                    loadingOverlay.classList.add('active');
+                    setTimeout(() => {
+                        window.open(game.link, '_blank');
+                        loadingOverlay.classList.remove('active');
+                    }, 800);
+                } else {
+                    alert('🎮 Ця гра ще в розробці! Скоро з\'явиться.');
+                }
+            };
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        modalClose.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // ============================================================
+        //  FULLSCREEN
+        // ============================================================
+
+        function openFullscreen(src) {
+            fullscreenImg.src = src;
+            fullscreenOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeFullscreen() {
+            fullscreenOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        fullscreenOverlay.addEventListener('click', closeFullscreen);
+
+        // ============================================================
+        //  KEYBOARD
+        // ============================================================
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (fullscreenOverlay.classList.contains('active')) closeFullscreen();
+                if (modal.classList.contains('active')) closeModal();
+            }
+        });
+
+        console.log('🎮 Ігровий шлях завантажено!');
+        console.log(`📊 Всього ігор: ${GAMES.length}, пройдено: ${completedCount}`);
+        console.log('🎨 Прев\'ю картинки згенеровані автоматично через Canvas!');
+        console.log('🎯 Наведіть мишу на гру, щоб побачити живу міні-гру по центру!');
+    </script>
+
+</body>
+</html>
