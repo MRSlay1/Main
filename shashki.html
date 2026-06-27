@@ -137,7 +137,7 @@
             animation: pulse 0.8s ease infinite alternate;
         }
         .cell.valid-move.capture-move::after {
-            background: rgba(255, 0, 0, 0.2);
+            background: rgba(255, 0, 0, 0.25);
             width: 35%;
             height: 35%;
         }
@@ -391,7 +391,7 @@
 
     <script>
         // ============================================================
-        //  ♟️  ШАШКИ  —  З багатоходовим з'їданням
+        //  ♟️  ШАШКИ  —  Виправлена версія
         // ============================================================
 
         // ---------- CONSTANTS ----------
@@ -415,7 +415,6 @@
         let lastMove = null;
         let mustContinue = false;
         let forcedCapturePos = null;
-        let captureSequence = []; // для відстеження послідовності з'їдання
 
         // ---------- DOM ----------
         const boardEl = document.getElementById('board');
@@ -447,7 +446,6 @@
             lastMove = null;
             mustContinue = false;
             forcedCapturePos = null;
-            captureSequence = [];
             updateScores();
             render();
             updateUI();
@@ -529,7 +527,6 @@
 
             const piece = board[row][col];
 
-            // Якщо є обов'язкове продовження
             if (mustContinue && forcedCapturePos) {
                 if (row === forcedCapturePos.row && col === forcedCapturePos.col) {
                     selectedPiece = { row, col };
@@ -537,7 +534,6 @@
                     if (validMoves.length === 0) {
                         mustContinue = false;
                         forcedCapturePos = null;
-                        captureSequence = [];
                         switchTurn();
                         render();
                         updateUI();
@@ -550,13 +546,11 @@
                 return;
             }
 
-            // Якщо вибрано шашку
             if (piece !== EMPTY && getColor(piece) === currentTurn) {
                 selectPiece(row, col);
                 return;
             }
 
-            // Якщо клікнули на клітинку для ходу
             if (selectedPiece && validMoves.some(m => m.row === row && m.col === col)) {
                 const move = validMoves.find(m => m.row === row && m.col === col);
                 if (move) {
@@ -612,17 +606,13 @@
             board[toRow][toCol] = piece;
             board[fromRow][fromCol] = EMPTY;
 
-            let capturedPieces = [];
-
             if (capture) {
                 const capRow = (fromRow + toRow) / 2;
                 const capCol = (fromCol + toCol) / 2;
-                capturedPieces.push({ row: capRow, col: capCol });
                 board[capRow][capCol] = EMPTY;
                 updateScores();
             }
 
-            // Коронація
             let becameKing = false;
             if (!isKing) {
                 if (piece === WHITE && toRow === 0) {
@@ -639,7 +629,6 @@
             mustContinue = false;
             forcedCapturePos = null;
 
-            // Якщо було з'їдання і шашка не стала дамкою - перевіряємо продовження
             if (capture && !becameKing) {
                 const newPiece = board[toRow][toCol];
                 const additionalMoves = getValidMoves(toRow, toCol);
@@ -653,31 +642,6 @@
                     render();
                     updateStatus(`Обов'язкове продовження! З'їжте ще одну шашку.`, 'info');
                     return;
-                }
-            }
-
-            // Якщо було з'їдання і це була остання шашка в послідовності
-            if (capture) {
-                // Перевіряємо чи є ще можливість з'їсти іншою шашкою
-                let hasAnyCapture = false;
-                for (let r = 0; r < SIZE; r++) {
-                    for (let c = 0; c < SIZE; c++) {
-                        const p = board[r][c];
-                        if (p !== EMPTY && getColor(p) === currentTurn) {
-                            const moves = getValidMoves(r, c);
-                            if (moves.some(m => m.capture)) {
-                                hasAnyCapture = true;
-                                break;
-                            }
-                        }
-                    }
-                    if (hasAnyCapture) break;
-                }
-
-                // Якщо є інші з'їдання - повертаємо хід тому ж гравцю
-                if (hasAnyCapture && !mustContinue) {
-                    // Але ми вже переключили б гравця, тому повертаємо
-                    // Насправді ми ще не переключили, тому просто продовжуємо
                 }
             }
 
@@ -699,11 +663,10 @@
 
             if (mode === 'bot' && currentTurn === BLACK && !gameOver) {
                 isAIThinking = true;
-                updateStatus('🤖 ШІ думає...', 'ai');
                 setTimeout(() => {
                     aiMove();
                     isAIThinking = false;
-                }, 500 + Math.random() * 400);
+                }, 300);
             }
         }
 
@@ -739,18 +702,52 @@
                 }
             }
 
-            // Ходи зі з'їданням (включаючи багатоходові)
+            // Ходи зі з'їданням
             for (const d of directions) {
-                const midR = row + d.dr;
-                const midC = col + d.dc;
-                const nr = row + d.dr * 2;
-                const nc = col + d.dc * 2;
+                if (!isKing) {
+                    // Звичайна шашка - тільки на 2 клітинки (з'їдання)
+                    const midR = row + d.dr;
+                    const midC = col + d.dc;
+                    const nr = row + d.dr * 2;
+                    const nc = col + d.dc * 2;
 
-                if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
-                    const mid = board[midR][midC];
-                    const target = board[nr][nc];
-                    if (mid !== EMPTY && getColor(mid) !== color && target === EMPTY) {
-                        moves.push({ row: nr, col: nc, capture: true });
+                    if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+                        const mid = board[midR][midC];
+                        const target = board[nr][nc];
+                        if (mid !== EMPTY && getColor(mid) !== color && target === EMPTY) {
+                            moves.push({ row: nr, col: nc, capture: true });
+                        }
+                    }
+                } else {
+                    // Дамка - може з'їдати на будь-яку відстань
+                    let midR = row + d.dr;
+                    let midC = col + d.dc;
+                    let foundCapture = false;
+                    
+                    while (midR >= 0 && midR < SIZE && midC >= 0 && midC < SIZE) {
+                        const mid = board[midR][midC];
+                        if (mid !== EMPTY) {
+                            if (getColor(mid) !== color) {
+                                // Знайшли шашку суперника - перевіряємо чи можна з'їсти
+                                let targetR = midR + d.dr;
+                                let targetC = midC + d.dc;
+                                // Шукаємо вільну клітинку за шашкою
+                                while (targetR >= 0 && targetR < SIZE && targetC >= 0 && targetC < SIZE) {
+                                    if (board[targetR][targetC] === EMPTY) {
+                                        moves.push({ row: targetR, col: targetC, capture: true });
+                                        foundCapture = true;
+                                        break;
+                                    }
+                                    targetR += d.dr;
+                                    targetC += d.dc;
+                                }
+                                break;
+                            } else {
+                                break;
+                            }
+                        }
+                        midR += d.dr;
+                        midC += d.dc;
                     }
                 }
             }
@@ -760,16 +757,31 @@
                 return captures;
             }
 
-            // Звичайні ходи (тільки вперед)
+            // Звичайні ходи
             for (const d of directions) {
                 if (!isKing) {
+                    // Звичайна шашка - тільки вперед на 1 клітинку
                     if (color === WHITE && d.dr !== -1) continue;
                     if (color === BLACK && d.dr !== 1) continue;
-                }
-                const nr = row + d.dr;
-                const nc = col + d.dc;
-                if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === EMPTY) {
-                    moves.push({ row: nr, col: nc, capture: false });
+                    
+                    const nr = row + d.dr;
+                    const nc = col + d.dc;
+                    if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === EMPTY) {
+                        moves.push({ row: nr, col: nc, capture: false });
+                    }
+                } else {
+                    // Дамка - на будь-яку відстань
+                    let nr = row + d.dr;
+                    let nc = col + d.dc;
+                    while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+                        if (board[nr][nc] === EMPTY) {
+                            moves.push({ row: nr, col: nc, capture: false });
+                        } else {
+                            break;
+                        }
+                        nr += d.dr;
+                        nc += d.dc;
+                    }
                 }
             }
 
@@ -842,7 +854,7 @@
             statusMsg.className = 'status-message ' + type;
         }
 
-        // ---------- AI (з підтримкою багатоходового з'їдання) ----------
+        // ---------- AI (швидкий та простий) ----------
         function aiMove() {
             if (gameOver) return;
             if (currentTurn !== BLACK) return;
@@ -876,7 +888,7 @@
 
             let bestMoves = hasCaptures ? allMoves.filter(m => m.capture) : allMoves;
 
-            // Шукаємо ходи, які ведуть до дамки
+            // Пріоритет: ходи, які ведуть до дамки
             const kingMoves = bestMoves.filter(m => {
                 const piece = board[m.fromRow][m.fromCol];
                 const isKing = piece === BLACK_KING;
@@ -886,60 +898,6 @@
 
             if (kingMoves.length > 0) {
                 bestMoves = kingMoves;
-            }
-
-            // Шукаємо ходи з максимальною кількістю з'їдань (симуляція)
-            let bestCaptureCount = 0;
-            let bestCaptureMoves = [];
-
-            for (const move of bestMoves) {
-                if (!move.capture) continue;
-                
-                // Симулюємо хід і рахуємо скільки ще можна з'їсти
-                const testBoard = board.map(row => [...row]);
-                const piece = testBoard[move.fromRow][move.fromCol];
-                testBoard[move.row][move.col] = piece;
-                testBoard[move.fromRow][move.fromCol] = EMPTY;
-                
-                const capRow = (move.fromRow + move.row) / 2;
-                const capCol = (move.fromCol + move.col) / 2;
-                testBoard[capRow][capCol] = EMPTY;
-
-                // Перевіряємо чи можна з'їсти ще
-                let additionalCaptures = 0;
-                const newPiece = testBoard[move.row][move.col];
-                if (!(newPiece === BLACK_KING || newPiece === BLACK)) {
-                    // Якщо стала дамкою - не може продовжувати
-                } else {
-                    // Перевіряємо можливі з'їдання
-                    for (let dr = -1; dr <= 1; dr += 2) {
-                        for (let dc = -1; dc <= 1; dc += 2) {
-                            const midR = move.row + dr;
-                            const midC = move.col + dc;
-                            const nr = move.row + dr * 2;
-                            const nc = move.col + dc * 2;
-                            if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
-                                const mid = testBoard[midR][midC];
-                                const target = testBoard[nr][nc];
-                                if (mid !== EMPTY && getColor(mid) !== BLACK && target === EMPTY) {
-                                    additionalCaptures++;
-                                }
-                            }
-                        }
-                    }
-                }
-
-                const totalCaptures = 1 + additionalCaptures;
-                if (totalCaptures > bestCaptureCount) {
-                    bestCaptureCount = totalCaptures;
-                    bestCaptureMoves = [move];
-                } else if (totalCaptures === bestCaptureCount) {
-                    bestCaptureMoves.push(move);
-                }
-            }
-
-            if (bestCaptureMoves.length > 0) {
-                bestMoves = bestCaptureMoves;
             }
 
             const move = bestMoves[Math.floor(Math.random() * bestMoves.length)];
@@ -954,11 +912,9 @@
             board[toRow][toCol] = piece;
             board[fromRow][fromCol] = EMPTY;
 
-            let capturedList = [];
             if (capture) {
                 const capRow = (fromRow + toRow) / 2;
                 const capCol = (fromCol + toCol) / 2;
-                capturedList.push({ row: capRow, col: capCol });
                 board[capRow][capCol] = EMPTY;
             }
 
@@ -977,78 +933,35 @@
                 const additionalMoves = getValidMoves(toRow, toCol);
                 const captures = additionalMoves.filter(m => m.capture);
                 if (captures.length > 0) {
-                    // ШІ продовжує з'їдання автоматично
-                    setTimeout(() => {
-                        // Вибираємо випадкове продовження
-                        const nextMove = captures[Math.floor(Math.random() * captures.length)];
-                        // Робимо наступний хід
-                        const currentPiece = board[toRow][toCol];
-                        board[nextMove.row][nextMove.col] = currentPiece;
-                        board[toRow][toCol] = EMPTY;
-                        
-                        const capRow2 = (toRow + nextMove.row) / 2;
-                        const capCol2 = (toCol + nextMove.col) / 2;
-                        board[capRow2][capCol2] = EMPTY;
-                        
-                        // Перевіряємо чи стала дамкою
-                        if (!(currentPiece === BLACK_KING) && nextMove.row === SIZE - 1) {
-                            board[nextMove.row][nextMove.col] = BLACK_KING;
-                        }
-                        
-                        lastMove = { fromRow: toRow, fromCol: toCol, toRow: nextMove.row, toCol: nextMove.col };
-                        updateScores();
-                        
-                        // Перевіряємо чи є ще продовження
-                        const moreMoves = getValidMoves(nextMove.row, nextMove.col);
-                        const moreCaptures = moreMoves.filter(m => m.capture);
-                        if (moreCaptures.length > 0 && !(board[nextMove.row][nextMove.col] === BLACK_KING && moreCaptures.length > 0)) {
-                            // Якщо є ще - продовжуємо (але для простоти робимо ще один хід)
-                            setTimeout(() => {
-                                const lastMove2 = moreCaptures[Math.floor(Math.random() * moreCaptures.length)];
-                                const p = board[nextMove.row][nextMove.col];
-                                board[lastMove2.row][lastMove2.col] = p;
-                                board[nextMove.row][nextMove.col] = EMPTY;
-                                const capR = (nextMove.row + lastMove2.row) / 2;
-                                const capC = (nextMove.col + lastMove2.col) / 2;
-                                board[capR][capC] = EMPTY;
-                                if (!(p === BLACK_KING) && lastMove2.row === SIZE - 1) {
-                                    board[lastMove2.row][lastMove2.col] = BLACK_KING;
-                                }
-                                updateScores();
-                                
-                                if (checkWin()) {
-                                    gameOver = true;
-                                    wins.black++;
-                                    updateUI();
-                                    render();
-                                    updateStatus('🏆 Чорні перемогли! 🏆', 'win');
-                                    return;
-                                }
-                                switchTurn();
-                                render();
-                                updateUI();
-                                updateStatus('Хід білих', '');
-                            }, 300);
-                            render();
-                            updateUI();
-                            return;
-                        }
-                        
-                        if (checkWin()) {
-                            gameOver = true;
-                            wins.black++;
-                            updateUI();
-                            render();
-                            updateStatus('🏆 Чорні перемогли! 🏆', 'win');
-                            return;
-                        }
-                        switchTurn();
-                        render();
+                    // Продовжуємо з'їдання
+                    const nextMove = captures[Math.floor(Math.random() * captures.length)];
+                    const currentPiece = board[toRow][toCol];
+                    board[nextMove.row][nextMove.col] = currentPiece;
+                    board[toRow][toCol] = EMPTY;
+                    
+                    const capRow2 = (toRow + nextMove.row) / 2;
+                    const capCol2 = (toCol + nextMove.col) / 2;
+                    board[capRow2][capCol2] = EMPTY;
+                    
+                    if (!(currentPiece === BLACK_KING) && nextMove.row === SIZE - 1) {
+                        board[nextMove.row][nextMove.col] = BLACK_KING;
+                    }
+                    
+                    lastMove = { fromRow: toRow, fromCol: toCol, toRow: nextMove.row, toCol: nextMove.col };
+                    updateScores();
+                    
+                    if (checkWin()) {
+                        gameOver = true;
+                        wins.black++;
                         updateUI();
-                        updateStatus('Хід білих', '');
-                    }, 400);
+                        render();
+                        updateStatus('🏆 Чорні перемогли! 🏆', 'win');
+                        return;
+                    }
+                    switchTurn();
                     render();
                     updateUI();
+                    updateStatus('Хід білих', '');
                     return;
                 }
             }
@@ -1076,7 +989,6 @@
             });
             mustContinue = false;
             forcedCapturePos = null;
-            captureSequence = [];
             restartGame();
         }
 
@@ -1085,7 +997,6 @@
             if (isAIThinking) return;
             mustContinue = false;
             forcedCapturePos = null;
-            captureSequence = [];
             selectedPiece = null;
             validMoves = [];
             initBoard();
@@ -1113,9 +1024,10 @@
         // ---------- START ----------
         initBoard();
 
-        console.log('♟️ Шашки завантажено! (з багатоходовим з\'їданням)');
+        console.log('♟️ Шашки завантажено!');
+        console.log('👑 Дамка ходить на будь-яку відстань!');
+        console.log('🎯 Можна з\'їсти кілька шашок за один хід!');
         console.log('🎮 Режими: бот / 2 гравці');
-        console.log('📋 Правила: можна з\'їсти кілька шашок за один хід');
         console.log('⌨️ 1 — бот, 2 — 2 гравці, R — рестарт, ESC — скасувати вибір');
     </script>
 
